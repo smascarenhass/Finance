@@ -1,5 +1,4 @@
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 
 export type ProfileViewProps = {
   name: string;
@@ -32,16 +31,8 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
   } = props;
 
   return (
-    <div className="max-w-[520px] w-full mx-auto p-8">
-      <header className="flex items-center justify-between flex-wrap gap-4 mb-8">
-        <h1 className="text-2xl font-semibold text-slate-800 m-0">Perfil</h1>
-        <Link
-          to="/"
-          className="py-2.5 px-5 text-slate-500 hover:text-sky-500 font-medium rounded-lg transition-colors"
-        >
-          Voltar
-        </Link>
-      </header>
+    <div className="max-w-[520px] w-full">
+      <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Perfil</h1>
 
       <div className="bg-white rounded-xl shadow-md p-8 border border-slate-200">
         <form onSubmit={onSubmit}>

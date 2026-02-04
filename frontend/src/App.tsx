@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
+import AppLayout from './AppLayout';
 import ProtectedRoute from './ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -19,8 +20,10 @@ function App(): JSX.Element {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+            <Route index element={<Home />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
           <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />
           <Route path="/register" element={<RedirectIfLoggedIn><Register /></RedirectIfLoggedIn>} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../AuthContext';
 import { balanceService } from '../../services';
 import { HomeView } from './HomeView';
@@ -11,8 +10,7 @@ function formatBalance(value: number | string | undefined): string {
 }
 
 export function HomeController(): JSX.Element {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [balance, setBalance] = useState<number | string>(user?.balance ?? 0);
   const [addAmount, setAddAmount] = useState('');
   const [removeAmount, setRemoveAmount] = useState('');
@@ -65,15 +63,8 @@ export function HomeController(): JSX.Element {
     }
   }
 
-  function handleLogout() {
-    logout();
-    navigate('/login');
-  }
-
   return (
     <HomeView
-      userName={user?.name ?? ''}
-      userEmail={user?.email ?? ''}
       balance={balance}
       addAmount={addAmount}
       removeAmount={removeAmount}
@@ -82,7 +73,6 @@ export function HomeController(): JSX.Element {
       onRemoveAmountChange={setRemoveAmount}
       onAddSubmit={handleAdd}
       onRemoveSubmit={handleRemove}
-      onLogout={handleLogout}
       formatBalance={formatBalance}
     />
   );
