@@ -1,6 +1,6 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { TransactionsList } from '../../components';
-import type { Bank, CategoryOption, MonthSummary, Transaction } from '../../services/types';
+import type { Bank, CategoryOption, FixedExpense, MonthSummary, Transaction } from '../../services/types';
 
 export type HomeViewProps = {
   balance: number | string;
@@ -11,6 +11,8 @@ export type HomeViewProps = {
   salaryAmount: number | null;
   salaryDay: number | null;
   totalCardsInvoice: number;
+  totalFixedExpenses: number;
+  fixedExpensesList: FixedExpense[];
   monthSummary: MonthSummary | null;
   monthLabel: string;
   transactions: Transaction[];
@@ -55,6 +57,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     salaryDay,
     totalCardsInvoice,
     totalFixedExpenses,
+    fixedExpensesList,
     monthSummary,
     monthLabel,
     transactions,
@@ -79,9 +82,11 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onDescriptionChange,
     onSubmit,
     onDeleteTransaction,
+    onRefreshFixedExpenses,
   } = props;
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
+  const [resumoDetalheExpandido, setResumoDetalheExpandido] = useState(false);
 
   return (
     <div className="max-w-[520px] w-full">
@@ -226,6 +231,49 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                 )}
               </p>
             </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !resumoDetalheExpandido;
+                  setResumoDetalheExpandido(next);
+                  if (next && fixedExpensesList.length === 0 && onRefreshFixedExpenses) {
+                    onRefreshFixedExpenses();
+                  }
+                }}
+                className="text-xs text-slate-500 hover:text-sky-600 flex items-center gap-1 border-0 bg-transparent cursor-pointer p-0"
+                aria-expanded={resumoDetalheExpandido}
+              >
+                {resumoDetalheExpandido ? (
+                  <>Ocultar detalhes <span aria-hidden>▲</span></>
+                ) : (
+                  <>Ver detalhes (gastos fixos e previsões) <span aria-hidden>▼</span></>
+                )}
+              </button>
+            </div>
+            {resumoDetalheExpandido && (
+              <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                <p className="text-xs font-medium text-slate-600 m-0">Contas fixas do mês</p>
+                {fixedExpensesList.length === 0 ? (
+                  <p className="text-xs text-slate-500 m-0">
+                    {onRefreshFixedExpenses ? 'Nenhuma conta fixa ou carregando…' : 'Nenhuma conta fixa cadastrada.'}
+                  </p>
+                ) : (
+                  <ul className="list-none p-0 m-0 space-y-1 text-sm">
+                    {fixedExpensesList.map((item) => {
+                      const val = typeof item.amount === 'string' ? parseFloat(item.amount) : item.amount;
+                      const n = Number.isFinite(val) ? val : 0;
+                      return (
+                        <li key={item.id} className="flex justify-between items-baseline gap-2">
+                          <span className="text-slate-700">{item.name}</span>
+                          <span className="text-red-600 font-medium shrink-0">− R$ {formatBalance(n)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         ) : null}
       </section>

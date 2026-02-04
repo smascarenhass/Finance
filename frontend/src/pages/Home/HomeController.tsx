@@ -45,6 +45,7 @@ export function HomeController(): JSX.Element {
   const [cards, setCards] = useState<Card[]>([]);
   const [cardId, setCardId] = useState<number | ''>('');
   const [totalFixedExpenses, setTotalFixedExpenses] = useState(0);
+  const [fixedExpensesList, setFixedExpensesList] = useState<FixedExpense[]>([]);
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -114,8 +115,10 @@ export function HomeController(): JSX.Element {
         return sum + (Number.isFinite(n) ? n : 0);
       }, 0);
       setTotalFixedExpenses(total);
+      setFixedExpensesList(list);
     } catch {
       setTotalFixedExpenses(0);
+      setFixedExpensesList([]);
     }
   }, []);
 
@@ -268,6 +271,7 @@ export function HomeController(): JSX.Element {
       salaryDay={salaryDay}
       totalCardsInvoice={totalCardsInvoice}
       totalFixedExpenses={totalFixedExpenses}
+      fixedExpensesList={fixedExpensesList}
       monthSummary={monthSummary}
       monthLabel={monthLabel}
       transactions={transactions}
@@ -298,6 +302,7 @@ export function HomeController(): JSX.Element {
       onDescriptionChange={setDescription}
       onSubmit={handleSubmit}
       onDeleteTransaction={handleDeleteTransaction}
+      onRefreshFixedExpenses={loadFixedExpenses}
     />
   );
 }
