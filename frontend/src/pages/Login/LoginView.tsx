@@ -1,36 +1,29 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../AuthContext';
+import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function Login(): JSX.Element {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const { login } = useAuth();
-  const navigate = useNavigate();
+export type LoginViewProps = {
+  email: string;
+  password: string;
+  error: string;
+  onEmailChange: (value: string) => void;
+  onPasswordChange: (value: string) => void;
+  onSubmit: (e: FormEvent) => void;
+};
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    try {
-      await login(email, password);
-      navigate('/');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao entrar');
-    }
-  }
+export function LoginView(props: LoginViewProps): JSX.Element {
+  const { email, password, error, onEmailChange, onPasswordChange, onSubmit } = props;
 
   return (
     <div style={{ maxWidth: 320, margin: '2rem auto', padding: 16 }}>
       <h1>Entrar</h1>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={onSubmit}>
         {error && <p style={{ color: 'red' }}>{error}</p>}
         <div style={{ marginBottom: 8 }}>
           <label>Email</label>
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => onEmailChange(e.target.value)}
             required
             style={{ display: 'block', width: '100%', padding: 8 }}
           />
@@ -40,7 +33,7 @@ export default function Login(): JSX.Element {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => onPasswordChange(e.target.value)}
             required
             style={{ display: 'block', width: '100%', padding: 8 }}
           />

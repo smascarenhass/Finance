@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import ProtectedRoute from './ProtectedRoute';
@@ -6,7 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
-function RedirectIfLoggedIn({ children }: { children: React.ReactNode }): JSX.Element {
+function RedirectIfLoggedIn({ children }: { children: ReactNode }): JSX.Element {
   const { user, loading } = useAuth();
   if (loading) return <p style={{ padding: 24 }}>Carregando...</p>;
   if (user) return <Navigate to="/" replace />;

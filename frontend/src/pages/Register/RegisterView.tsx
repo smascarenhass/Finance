@@ -1,37 +1,31 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../AuthContext';
+import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function Register(): JSX.Element {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const { register } = useAuth();
-  const navigate = useNavigate();
+export type RegisterViewProps = {
+  name: string;
+  email: string;
+  password: string;
+  error: string;
+  onNameChange: (value: string) => void;
+  onEmailChange: (value: string) => void;
+  onPasswordChange: (value: string) => void;
+  onSubmit: (e: FormEvent) => void;
+};
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    try {
-      await register(name, email, password);
-      navigate('/');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao cadastrar');
-    }
-  }
+export function RegisterView(props: RegisterViewProps): JSX.Element {
+  const { name, email, password, error, onNameChange, onEmailChange, onPasswordChange, onSubmit } = props;
 
   return (
     <div style={{ maxWidth: 320, margin: '2rem auto', padding: 16 }}>
       <h1>Criar conta</h1>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={onSubmit}>
         {error && <p style={{ color: 'red' }}>{error}</p>}
         <div style={{ marginBottom: 8 }}>
           <label>Nome</label>
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => onNameChange(e.target.value)}
             required
             style={{ display: 'block', width: '100%', padding: 8 }}
           />
@@ -41,7 +35,7 @@ export default function Register(): JSX.Element {
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => onEmailChange(e.target.value)}
             required
             style={{ display: 'block', width: '100%', padding: 8 }}
           />
@@ -51,7 +45,7 @@ export default function Register(): JSX.Element {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => onPasswordChange(e.target.value)}
             required
             style={{ display: 'block', width: '100%', padding: 8 }}
           />
