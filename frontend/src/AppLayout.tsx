@@ -30,7 +30,6 @@ export function AppLayout(): JSX.Element {
               `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
             }
           >
-            <span aria-hidden>🏠</span>
             Início
           </NavLink>
           <NavLink
@@ -39,7 +38,6 @@ export function AppLayout(): JSX.Element {
               `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
             }
           >
-            <span aria-hidden>👤</span>
             Perfil
           </NavLink>
         </nav>
@@ -55,7 +53,6 @@ export function AppLayout(): JSX.Element {
             onClick={handleLogout}
             className="mt-3 w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-800 transition-colors border-0 cursor-pointer text-left"
           >
-            <span aria-hidden>↪</span>
             Sair
           </button>
         </div>

@@ -12,8 +12,11 @@ export type HomeViewProps = {
   amount: string;
   description: string;
   error: string;
+  isModalOpen: boolean;
   formatBalance: (value: number | string | undefined) => string;
   formatDate: (iso: string) => string;
+  onOpenModal: () => void;
+  onCloseModal: () => void;
   onTypeChange: (value: 'income' | 'expense') => void;
   onCategoryChange: (value: string) => void;
   onAmountChange: (value: string) => void;
@@ -36,8 +39,11 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     amount,
     description,
     error,
+    isModalOpen,
     formatBalance,
     formatDate,
+    onOpenModal,
+    onCloseModal,
     onTypeChange,
     onCategoryChange,
     onAmountChange,
@@ -57,63 +63,105 @@ export function HomeView(props: HomeViewProps): JSX.Element {
       </section>
 
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-        <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Nova transação</h3>
-        <form onSubmit={onSubmit} className="space-y-3">
-          {error && (
-            <p className="text-sm text-red-600 m-0" role="alert">
-              {error}
-            </p>
-          )}
-          <div>
-            <label className="block text-sm font-medium text-slate-800 mb-1.5">Tipo</label>
-            <select
-              value={type}
-              onChange={(e) => onTypeChange(e.target.value as 'income' | 'expense')}
-              className={inputClasses}
-            >
-              <option value="income">Entrada</option>
-              <option value="expense">Saída</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-800 mb-1.5">Categoria</label>
-            <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={inputClasses}>
-              <option value="">Selecione</option>
-              {categories.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex gap-3 flex-wrap items-end">
-            <div className="flex-1 min-w-[120px]">
-              <label className="block text-sm font-medium text-slate-800 mb-1.5">Valor (R$)</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                className={inputClasses}
-                placeholder="0,00"
-                value={amount}
-                onChange={(e) => onAmountChange(e.target.value)}
-              />
-            </div>
-            <div className="flex-1 min-w-[140px]">
-              <label className="block text-sm font-medium text-slate-800 mb-1.5">Descrição (opcional)</label>
-              <input
-                type="text"
-                className={inputClasses}
-                placeholder="Ex: Pagamento cliente X"
-                value={description}
-                onChange={(e) => onDescriptionChange(e.target.value)}
-              />
-            </div>
-            <button type="submit" className={btnPrimary}>
-              Registrar
-            </button>
-          </div>
-        </form>
+        <button
+          type="button"
+          onClick={onOpenModal}
+          className="w-full inline-flex items-center justify-center py-3 px-5 text-[0.9375rem] font-medium rounded-lg bg-sky-500 text-white border-0 cursor-pointer hover:bg-sky-600 transition-colors"
+        >
+          Novo registro
+        </button>
       </section>
+
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+          onClick={onCloseModal}
+        >
+          <div
+            className="bg-white rounded-xl shadow-lg border border-slate-200 w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-slate-200">
+              <h2 id="modal-title" className="text-lg font-semibold text-slate-800 m-0">
+                Novo registro
+              </h2>
+              <button
+                type="button"
+                onClick={onCloseModal}
+                className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors border-0 cursor-pointer"
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={onSubmit} className="p-4 space-y-3">
+              {error && (
+                <p className="text-sm text-red-600 m-0" role="alert">
+                  {error}
+                </p>
+              )}
+              <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Tipo</label>
+                <select
+                  value={type}
+                  onChange={(e) => onTypeChange(e.target.value as 'income' | 'expense')}
+                  className={inputClasses}
+                >
+                  <option value="income">Entrada</option>
+                  <option value="expense">Saída</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Categoria</label>
+                <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={inputClasses}>
+                  <option value="">Selecione</option>
+                  {categories.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Valor (R$)</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className={inputClasses}
+                  placeholder="0,00"
+                  value={amount}
+                  onChange={(e) => onAmountChange(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Descrição (opcional)</label>
+                <input
+                  type="text"
+                  className={inputClasses}
+                  placeholder="Ex: Pagamento cliente X"
+                  value={description}
+                  onChange={(e) => onDescriptionChange(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={onCloseModal}
+                  className="flex-1 py-2.5 px-5 text-[0.9375rem] font-medium rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className={`flex-1 ${btnPrimary}`}>
+                  Registrar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <section className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
         <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Últimas transações</h3>

@@ -36,6 +36,7 @@ export function HomeController(): JSX.Element {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const loadBalance = useCallback(async () => {
     try {
@@ -99,6 +100,7 @@ export function HomeController(): JSX.Element {
       });
       setAmount('');
       setDescription('');
+      setIsModalOpen(false);
       await loadBalance();
       await loadTransactions();
     } catch (err) {
@@ -122,8 +124,14 @@ export function HomeController(): JSX.Element {
       amount={amount}
       description={description}
       error={error}
+      isModalOpen={isModalOpen}
       formatBalance={formatBalance}
       formatDate={formatDate}
+      onOpenModal={() => setIsModalOpen(true)}
+      onCloseModal={() => {
+        setIsModalOpen(false);
+        setError('');
+      }}
       onTypeChange={setType}
       onCategoryChange={setCategory}
       onAmountChange={setAmount}
