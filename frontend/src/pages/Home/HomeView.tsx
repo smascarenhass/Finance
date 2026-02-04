@@ -87,9 +87,10 @@ export function HomeView(props: HomeViewProps): JSX.Element {
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
   const [resumoDetalheExpandido, setResumoDetalheExpandido] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
 
   return (
-    <div className="max-w-[520px] w-full">
+    <div className="max-w-[520px] w-full relative">
       <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Início</h1>
 
       <section className="bg-white rounded-xl p-6 mb-6 border border-slate-200 shadow-sm">
@@ -278,24 +279,45 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         ) : null}
       </section>
 
-      <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm space-y-2">
+      {/* FAB: botão flutuante redondo no canto inferior direito */}
+      <div className="fixed bottom-6 right-6 z-30 flex flex-col items-end gap-2">
+        {fabOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              aria-hidden
+              onClick={() => setFabOpen(false)}
+            />
+            <div className="relative z-40 flex flex-col gap-1 rounded-xl border border-slate-200 bg-white py-1 shadow-lg min-w-[180px]">
+              <button
+                type="button"
+                onClick={() => { onOpenModal(); setFabOpen(false); }}
+                className="flex items-center gap-2 px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:bg-sky-50 transition-colors rounded-lg mx-1"
+              >
+                Novo registro
+              </button>
+              {hasSalaryConfig && (
+                <button
+                  type="button"
+                  onClick={() => { onRegisterSalaryClick(); setFabOpen(false); }}
+                  className="flex items-center gap-2 px-4 py-2.5 text-left text-sm font-medium text-sky-600 hover:bg-sky-50 transition-colors rounded-lg mx-1"
+                >
+                  Registrar salário
+                </button>
+              )}
+            </div>
+          </>
+        )}
         <button
           type="button"
-          onClick={onOpenModal}
-          className="w-full inline-flex items-center justify-center py-3 px-5 text-[0.9375rem] font-medium rounded-lg bg-sky-500 text-white border-0 cursor-pointer hover:bg-sky-600 transition-colors"
+          onClick={() => setFabOpen((o) => !o)}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-500 text-white shadow-lg border-0 cursor-pointer hover:bg-sky-600 transition-colors z-40"
+          aria-label={fabOpen ? 'Fechar menu' : 'Abrir opções'}
+          aria-expanded={fabOpen}
         >
-          Novo registro
+          <span className="text-2xl font-light leading-none" aria-hidden>{fabOpen ? '×' : '+'}</span>
         </button>
-        {hasSalaryConfig && (
-          <button
-            type="button"
-            onClick={onRegisterSalaryClick}
-            className="w-full inline-flex items-center justify-center py-3 px-5 text-[0.9375rem] font-medium rounded-lg border border-sky-500 text-sky-600 bg-transparent cursor-pointer hover:bg-sky-50 transition-colors"
-          >
-            Registrar salário deste mês
-          </button>
-        )}
-      </section>
+      </div>
 
       {isModalOpen && (
         <div
