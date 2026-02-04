@@ -172,6 +172,38 @@ export function HomeView(props: HomeViewProps): JSX.Element {
             </p>
           </div>
         </div>
+        {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 ? (
+          <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
+            <div className="grid grid-cols-2 gap-3 items-baseline">
+              {salaryAmount != null && salaryAmount > 0 && (
+                <div>
+                  <p className="text-xs text-slate-500 m-0 mb-0.5">Salário a receber{salaryDay != null ? ` (dia ${salaryDay})` : ''}</p>
+                  <p className="text-green-600 font-semibold m-0">
+                    R$ {formatBalance(salaryAmount)}
+                  </p>
+                </div>
+              )}
+              {totalCardsInvoice > 0 && (
+                <div>
+                  <p className="text-xs text-slate-500 m-0 mb-0.5">Faturas dos cartões</p>
+                  <p className="text-red-600 font-semibold m-0">
+                    R$ {formatBalance(totalCardsInvoice)}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="text-xs text-slate-500 m-0 mb-0.5">Saldo após salário e faturas</p>
+              <p className="text-slate-800 font-semibold m-0">
+                R$ {formatBalance(
+                  (Number(monthSummary?.balance_month ?? 0) || 0) +
+                  (Number(salaryAmount) || 0) -
+                  (Number(totalCardsInvoice) || 0)
+                )}
+              </p>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm space-y-2">
