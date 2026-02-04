@@ -6,6 +6,9 @@ export type HomeViewProps = {
   balance: number | string;
   banks: Bank[];
   bankId: number | '';
+  salaryAmount: number | null;
+  salaryDay: number | null;
+  totalCardsInvoice: number;
   monthSummary: MonthSummary | null;
   monthLabel: string;
   transactions: Transaction[];
@@ -45,6 +48,9 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     balance,
     banks,
     bankId,
+    salaryAmount,
+    salaryDay,
+    totalCardsInvoice,
     monthSummary,
     monthLabel,
     transactions,
@@ -82,6 +88,42 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
         <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
       </section>
+
+      {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 ? (
+        <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
+          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800 mb-3">Previsões do mês</h3>
+          <div className="space-y-2 text-sm">
+            {salaryAmount != null && salaryAmount > 0 && (
+              <div className="flex justify-between items-baseline gap-2">
+                <span className="text-slate-600">Salário previsto</span>
+                <span className="text-green-600 font-medium">
+                  R$ {formatBalance(salaryAmount)}
+                  {salaryDay != null ? ` (dia ${salaryDay})` : ''}
+                </span>
+              </div>
+            )}
+            {totalCardsInvoice > 0 && (
+              <div className="flex justify-between items-baseline gap-2">
+                <span className="text-slate-600">Faturas dos cartões</span>
+                <span className="text-red-600 font-medium">R$ {formatBalance(totalCardsInvoice)}</span>
+              </div>
+            )}
+          </div>
+          {(() => {
+            const saldoNum = typeof balance === 'string' ? parseFloat(balance) : Number(balance);
+            const salario = salaryAmount ?? 0;
+            const previsto = (Number.isFinite(saldoNum) ? saldoNum : 0) + salario - totalCardsInvoice;
+            return (
+              <div className="mt-3 pt-3 border-t border-slate-200 flex justify-between items-baseline gap-2">
+                <span className="text-slate-700 font-medium">Saldo após previsões</span>
+                <span className={`font-semibold ${previsto >= 0 ? 'text-slate-800' : 'text-red-600'}`}>
+                  R$ {formatBalance(previsto)}
+                </span>
+              </div>
+            );
+          })()}
+        </section>
+      ) : null}
 
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between mb-3">

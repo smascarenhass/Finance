@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
-import { balanceService, banksService, transactionService } from '../../services';
-import type { Bank, CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
+import { balanceService, banksService, cardsService, transactionService } from '../../services';
+import type { Bank, Card, CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
 import { HomeView } from './HomeView';
 
 const MONTH_NAMES = [
@@ -42,6 +42,7 @@ export function HomeController(): JSX.Element {
   const [monthSummary, setMonthSummary] = useState<MonthSummary | null>(null);
   const [banks, setBanks] = useState<Bank[]>([]);
   const [bankId, setBankId] = useState<number | ''>('');
+  const [cards, setCards] = useState<Card[]>([]);
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -77,6 +78,15 @@ export function HomeController(): JSX.Element {
     }
   }, []);
 
+  const loadCards = useCallback(async () => {
+    try {
+      const list = await cardsService.getCards();
+      setCards(list);
+    } catch {
+      setCards([]);
+    }
+  }, []);
+
   const loadCategories = useCallback(async () => {
     try {
       const cats = await transactionService.getCategories();
@@ -104,6 +114,9 @@ export function HomeController(): JSX.Element {
   useEffect(() => {
     loadBanks();
   }, [loadBanks]);
+  useEffect(() => {
+    loadCards();
+  }, [loadCards]);
   useEffect(() => {
     loadCategories();
   }, [loadCategories]);
@@ -197,6 +210,16 @@ export function HomeController(): JSX.Element {
     user.salary_amount !== '' &&
     (typeof user.salary_amount === 'number' ? user.salary_amount > 0 : parseFloat(String(user.salary_amount)) > 0);
 
+  const salaryAmount =
+    user?.salary_amount != null && user.salary_amount !== ''
+      ? (typeof user.salary_amount === 'number' ? user.salary_amount : parseFloat(String(user.salary_amount)))
+      : null;
+  const salaryDay = user?.salary_day != null ? user.salary_day : null;
+  const totalCardsInvoice = cards.reduce((sum, c) => {
+    const v = typeof c.invoice_amount === 'string' ? parseFloat(c.invoice_amount) : c.invoice_amount;
+    return sum + (Number.isFinite(v) ? v : 0);
+  }, 0);
+
   async function handleDeleteTransaction(id: number) {
     if (!window.confirm('Excluir esta transação? O saldo será ajustado.')) return;
     setError('');
@@ -215,6 +238,9 @@ export function HomeController(): JSX.Element {
       balance={balance}
       banks={banks}
       bankId={bankId}
+      salaryAmount={salaryAmount}
+      salaryDay={salaryDay}
+      totalCardsInvoice={totalCardsInvoice}
       monthSummary={monthSummary}
       monthLabel={monthLabel}
       transactions={transactions}
