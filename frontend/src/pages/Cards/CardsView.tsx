@@ -1,54 +1,13 @@
-import { useRef, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Modal } from '../../components';
 import type { Card } from '../../services/types';
 
-/** Normaliza digitação para DD/MM: só dígitos e uma barra, no máximo 5 caracteres. */
-function normalizeDDMM(value: string): string {
-  const hasSlash = value.includes('/');
-  const parts = value.split('/');
-  const a = (parts[0] ?? '').replace(/\D/g, '').slice(0, 2);
-  const b = (parts[1] ?? '').replace(/\D/g, '').slice(0, 2);
-  if (b.length > 0) return a + (a.length ? '/' : '') + b;
-  if (hasSlash && a.length > 0) return a + '/';
-  return a;
-}
-
-/** Extrai dia (1-31) de "27", "27/03", "27/01" etc. (para enviar ao backend). */
-function parseDayFromFormatted(value: string): string {
-  const dayPart = value.includes('/') ? value.split('/')[0] : value;
-  const digits = dayPart.replace(/\D/g, '').slice(0, 2);
-  if (digits.length === 0) return '';
-  const day = Math.min(31, Math.max(1, parseInt(digits, 10) || 1));
-  return String(day);
-}
-
-/** Valor para exibição: se já tem barra (ex.: 27/03) mostra como está; senão só dia ou DD/01. */
-function formatDayForDisplay(day: string): string {
-  if (!day) return '';
-  if (day.includes('/')) return day;
-  const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
-  if (d >= 1 && d <= 9) return String(d);
-  return `${String(d).padStart(2, '0')}/01`;
-}
-
-/** Extrai o dia (1-31) de uma data no formato YYYY-MM-DD, sem usar Date (evita fuso). */
-function dayFromDateString(isoDate: string): string {
-  const part = isoDate.trim().split('-')[2];
-  if (!part) return '';
-  const day = parseInt(part, 10);
-  if (!Number.isInteger(day) || day < 1 || day > 31) return '';
-  return String(day);
-}
-
-/** Monta YYYY-MM-DD com ano/mês atuais e o dia informado (para o calendário abrir na data atual). */
-function dateValueForPicker(day: string): string {
-  if (!day) return '';
-  const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(d).padStart(2, '0');
-  return `${y}-${m}-${dd}`;
+/** Garante valor entre 1 e 31 (dia do mês) ou string vazia. */
+function clampDay(value: string): string {
+  if (value === '') return '';
+  const n = parseInt(value, 10);
+  if (Number.isNaN(n)) return '';
+  return String(Math.min(31, Math.max(1, n)));
 }
 
 export type CardsViewProps = {
@@ -109,9 +68,6 @@ export function CardsView(props: CardsViewProps): JSX.Element {
     onDelete,
     submitLabel,
   } = props;
-
-  const dueDateInputRef = useRef<HTMLInputElement>(null);
-  const closingDateInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="max-w-[520px] w-full">
@@ -219,84 +175,30 @@ export function CardsView(props: CardsViewProps): JSX.Element {
               />
             </div>
             <div>
-              <label className={labelClasses}>Vencimento</label>
-              <div className="relative flex rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
-                  placeholder="dd/mm"
-                  value={formatDayForDisplay(formDueDay)}
-                  onChange={(e) => onFormDueDayChange(normalizeDDMM(e.target.value))}
-                  required
-                />
-                <input
-                  ref={dueDateInputRef}
-                  type="date"
-                  aria-hidden
-                  className="sr-only"
-                  tabIndex={-1}
-                  value={dateValueForPicker(formDueDay)}
-                  onChange={(e) => {
-                    const day = dayFromDateString(e.target.value);
-                    if (day) onFormDueDayChange(day);
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = dueDateInputRef.current;
-                    if (el) {
-                      if (typeof el.showPicker === 'function') el.showPicker();
-                      else el.click();
-                    }
-                  }}
-                  className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
-                  aria-label="Abrir calendário"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                </button>
-              </div>
+              <label className={labelClasses}>Vencimento (dia do mês 1–31)</label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                className={inputClasses}
+                placeholder="Ex: 10"
+                value={formDueDay}
+                onChange={(e) => onFormDueDayChange(clampDay(e.target.value))}
+                required
+              />
             </div>
             <div>
-              <label className={labelClasses}>Fatura (fechamento)</label>
-              <div className="relative flex rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
-                  placeholder="dd/mm"
-                  value={formatDayForDisplay(formClosingDay)}
-                  onChange={(e) => onFormClosingDayChange(normalizeDDMM(e.target.value))}
-                  required
-                />
-                <input
-                  ref={closingDateInputRef}
-                  type="date"
-                  aria-hidden
-                  className="sr-only"
-                  tabIndex={-1}
-                  value={dateValueForPicker(formClosingDay)}
-                  onChange={(e) => {
-                    const day = dayFromDateString(e.target.value);
-                    if (day) onFormClosingDayChange(day);
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = closingDateInputRef.current;
-                    if (el) {
-                      if (typeof el.showPicker === 'function') el.showPicker();
-                      else el.click();
-                    }
-                  }}
-                  className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
-                  aria-label="Abrir calendário"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                </button>
-              </div>
+              <label className={labelClasses}>Fatura – fechamento (dia 1–31)</label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                className={inputClasses}
+                placeholder="Ex: 5"
+                value={formClosingDay}
+                onChange={(e) => onFormClosingDayChange(clampDay(e.target.value))}
+                required
+              />
             </div>
             <div>
               <label className={labelClasses}>Limite (R$)</label>
