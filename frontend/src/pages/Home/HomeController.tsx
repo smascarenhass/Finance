@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
-import { balanceService } from '../../services';
+import { balanceService, transactionService } from '../../services';
+import type { CategoriesResponse, CategoryOption } from '../../services/types';
 import { HomeView } from './HomeView';
 
 function formatBalance(value: number | string | undefined): string {
@@ -9,11 +10,31 @@ function formatBalance(value: number | string | undefined): string {
   return Number.isNaN(n) ? '0,00' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function formatDate(iso: string): string {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return iso;
+  }
+}
+
+function buildCategoryLabels(cats: CategoriesResponse): Record<string, string> {
+  const map: Record<string, string> = {};
+  cats.income.forEach((c) => { map[c.value] = c.label; });
+  cats.expense.forEach((c) => { map[c.value] = c.label; });
+  return map;
+}
+
 export function HomeController(): JSX.Element {
   const { user } = useAuth();
   const [balance, setBalance] = useState<number | string>(user?.balance ?? 0);
-  const [addAmount, setAddAmount] = useState('');
-  const [removeAmount, setRemoveAmount] = useState('');
+  const [transactions, setTransactions] = useState<Awaited<ReturnType<typeof transactionService.getTransactions>>>([]);
+  const [categories, setCategories] = useState<CategoriesResponse | null>(null);
+  const [type, setType] = useState<'income' | 'expense'>('income');
+  const [category, setCategory] = useState('');
+  const [amount, setAmount] = useState('');
+  const [description, setDescription] = useState('');
   const [error, setError] = useState('');
 
   const loadBalance = useCallback(async () => {
@@ -25,55 +46,89 @@ export function HomeController(): JSX.Element {
     }
   }, []);
 
+  const loadTransactions = useCallback(async () => {
+    try {
+      const list = await transactionService.getTransactions();
+      setTransactions(list);
+    } catch {
+      setTransactions([]);
+    }
+  }, []);
+
+  const loadCategories = useCallback(async () => {
+    try {
+      const cats = await transactionService.getCategories();
+      setCategories(cats);
+    } catch {
+      setCategories(null);
+    }
+  }, []);
+
   useEffect(() => {
     loadBalance();
   }, [loadBalance]);
+  useEffect(() => {
+    loadTransactions();
+  }, [loadTransactions]);
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
-  async function handleAdd(e: FormEvent) {
+  useEffect(() => {
+    setCategory('');
+  }, [type]);
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    const value = parseFloat(addAmount.replace(',', '.'));
+    const value = parseFloat(amount.replace(',', '.'));
     if (!Number.isFinite(value) || value <= 0) {
       setError('Informe um valor válido.');
       return;
     }
-    try {
-      const res = await balanceService.addBalance(value);
-      setBalance(res.balance);
-      setAddAmount('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao adicionar.');
-    }
-  }
-
-  async function handleRemove(e: FormEvent) {
-    e.preventDefault();
-    setError('');
-    const value = parseFloat(removeAmount.replace(',', '.'));
-    if (!Number.isFinite(value) || value <= 0) {
-      setError('Informe um valor válido.');
+    if (!category.trim()) {
+      setError('Selecione uma categoria.');
       return;
     }
     try {
-      const res = await balanceService.removeBalance(value);
-      setBalance(res.balance);
-      setRemoveAmount('');
+      await transactionService.createTransaction({
+        type,
+        category: category.trim(),
+        amount: value,
+        description: description.trim() || undefined,
+      });
+      setAmount('');
+      setDescription('');
+      await loadBalance();
+      await loadTransactions();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao remover.');
+      setError(err instanceof Error ? err.message : 'Erro ao registrar.');
     }
   }
+
+  const incomeCategories: CategoryOption[] = categories?.income ?? [];
+  const expenseCategories: CategoryOption[] = categories?.expense ?? [];
+  const categoryLabels = categories ? buildCategoryLabels(categories) : {};
 
   return (
     <HomeView
       balance={balance}
-      addAmount={addAmount}
-      removeAmount={removeAmount}
+      transactions={transactions}
+      categoryLabels={categoryLabels}
+      incomeCategories={incomeCategories}
+      expenseCategories={expenseCategories}
+      type={type}
+      category={category}
+      amount={amount}
+      description={description}
       error={error}
-      onAddAmountChange={setAddAmount}
-      onRemoveAmountChange={setRemoveAmount}
-      onAddSubmit={handleAdd}
-      onRemoveSubmit={handleRemove}
       formatBalance={formatBalance}
+      formatDate={formatDate}
+      onTypeChange={setType}
+      onCategoryChange={setCategory}
+      onAmountChange={setAmount}
+      onDescriptionChange={setDescription}
+      onSubmit={handleSubmit}
     />
   );
 }

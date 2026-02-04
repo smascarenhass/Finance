@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth, balance
+from app.routers import auth, balance, transactions
 
 logger = logging.getLogger("finance")
 
@@ -90,6 +90,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.include_router(auth.router)
 app.include_router(balance.router)
+app.include_router(transactions.router)
 
 
 @app.get("/")

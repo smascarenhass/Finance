@@ -1,0 +1,41 @@
+from decimal import Decimal
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from app.database import Base
+
+
+# Chaves de categorias válidas (entrada e saída)
+TRANSACTION_TYPE_INCOME = "income"
+TRANSACTION_TYPE_EXPENSE = "expense"
+
+CATEGORIES_INCOME = ["salary", "bonus", "other_income"]
+CATEGORIES_EXPENSE = ["card", "purchase", "fixed", "internet", "subscription", "other_expense"]
+
+CATEGORY_LABELS = {
+    "salary": "Salário",
+    "bonus": "Bônus",
+    "other_income": "Outras entradas",
+    "card": "Cartão",
+    "purchase": "Compra",
+    "fixed": "Fixo",
+    "internet": "Internet",
+    "subscription": "Assinaturas",
+    "other_expense": "Outras saídas",
+}
+
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    type = Column(String(20), nullable=False)  # income | expense
+    category = Column(String(50), nullable=False)
+    amount = Column(Numeric(14, 2), nullable=False)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user = relationship("User", backref="transactions")

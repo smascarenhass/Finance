@@ -1,15 +1,24 @@
 import type { FormEvent } from 'react';
+import type { CategoryOption, Transaction } from '../../services/types';
 
 export type HomeViewProps = {
   balance: number | string;
-  addAmount: string;
-  removeAmount: string;
+  transactions: Transaction[];
+  categoryLabels: Record<string, string>;
+  incomeCategories: CategoryOption[];
+  expenseCategories: CategoryOption[];
+  type: 'income' | 'expense';
+  category: string;
+  amount: string;
+  description: string;
   error: string;
-  onAddAmountChange: (value: string) => void;
-  onRemoveAmountChange: (value: string) => void;
-  onAddSubmit: (e: FormEvent) => void;
-  onRemoveSubmit: (e: FormEvent) => void;
   formatBalance: (value: number | string | undefined) => string;
+  formatDate: (iso: string) => string;
+  onTypeChange: (value: 'income' | 'expense') => void;
+  onCategoryChange: (value: string) => void;
+  onAmountChange: (value: string) => void;
+  onDescriptionChange: (value: string) => void;
+  onSubmit: (e: FormEvent) => void;
 };
 
 const inputClasses =
@@ -20,15 +29,23 @@ const btnPrimary =
 export function HomeView(props: HomeViewProps): JSX.Element {
   const {
     balance,
-    addAmount,
-    removeAmount,
+    transactions,
+    categoryLabels,
+    type,
+    category,
+    amount,
+    description,
     error,
-    onAddAmountChange,
-    onRemoveAmountChange,
-    onAddSubmit,
-    onRemoveSubmit,
     formatBalance,
+    formatDate,
+    onTypeChange,
+    onCategoryChange,
+    onAmountChange,
+    onDescriptionChange,
+    onSubmit,
   } = props;
+
+  const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
 
   return (
     <div className="max-w-[520px] w-full">
@@ -39,44 +56,96 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
       </section>
 
-      {error && (
-        <p className="text-sm text-red-600 mb-4 py-2" role="alert">
-          {error}
-        </p>
-      )}
-
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-        <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Adicionar dinheiro</h3>
-        <form onSubmit={onAddSubmit} className="flex gap-3 items-center flex-wrap">
-          <input
-            type="text"
-            inputMode="decimal"
-            className={`${inputClasses} w-[120px] flex-shrink-0`}
-            placeholder="0,00"
-            value={addAmount}
-            onChange={(e) => onAddAmountChange(e.target.value)}
-          />
-          <button type="submit" className={btnPrimary}>
-            Adicionar
-          </button>
+        <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Nova transação</h3>
+        <form onSubmit={onSubmit} className="space-y-3">
+          {error && (
+            <p className="text-sm text-red-600 m-0" role="alert">
+              {error}
+            </p>
+          )}
+          <div>
+            <label className="block text-sm font-medium text-slate-800 mb-1.5">Tipo</label>
+            <select
+              value={type}
+              onChange={(e) => onTypeChange(e.target.value as 'income' | 'expense')}
+              className={inputClasses}
+            >
+              <option value="income">Entrada</option>
+              <option value="expense">Saída</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-800 mb-1.5">Categoria</label>
+            <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={inputClasses}>
+              <option value="">Selecione</option>
+              {categories.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-3 flex-wrap items-end">
+            <div className="flex-1 min-w-[120px]">
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Valor (R$)</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                className={inputClasses}
+                placeholder="0,00"
+                value={amount}
+                onChange={(e) => onAmountChange(e.target.value)}
+              />
+            </div>
+            <div className="flex-1 min-w-[140px]">
+              <label className="block text-sm font-medium text-slate-800 mb-1.5">Descrição (opcional)</label>
+              <input
+                type="text"
+                className={inputClasses}
+                placeholder="Ex: Pagamento cliente X"
+                value={description}
+                onChange={(e) => onDescriptionChange(e.target.value)}
+              />
+            </div>
+            <button type="submit" className={btnPrimary}>
+              Registrar
+            </button>
+          </div>
         </form>
       </section>
 
-      <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-        <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Remover dinheiro</h3>
-        <form onSubmit={onRemoveSubmit} className="flex gap-3 items-center flex-wrap">
-          <input
-            type="text"
-            inputMode="decimal"
-            className={`${inputClasses} w-[120px] flex-shrink-0`}
-            placeholder="0,00"
-            value={removeAmount}
-            onChange={(e) => onRemoveAmountChange(e.target.value)}
-          />
-          <button type="submit" className={btnPrimary}>
-            Remover
-          </button>
-        </form>
+      <section className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 className="m-0 mb-3 text-[0.9375rem] font-semibold text-slate-800">Últimas transações</h3>
+        {transactions.length === 0 ? (
+          <p className="text-sm text-slate-500 m-0">Nenhuma transação ainda.</p>
+        ) : (
+          <ul className="list-none p-0 m-0 space-y-2">
+            {transactions.map((t) => (
+              <li
+                key={t.id}
+                className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0"
+              >
+                <div>
+                  <span className="font-medium text-slate-800">{categoryLabels[t.category] ?? t.category}</span>
+                  {t.description && (
+                    <span className="text-slate-500 text-sm block truncate max-w-[200px]">{t.description}</span>
+                  )}
+                  <span className="text-xs text-slate-400">{formatDate(t.created_at)}</span>
+                </div>
+                <span
+                  className={
+                    t.type === 'income'
+                      ? 'text-green-600 font-semibold'
+                      : 'text-red-600 font-semibold'
+                  }
+                >
+                  {t.type === 'income' ? '+' : '-'} R$ {formatBalance(t.amount)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
