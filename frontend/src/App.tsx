@@ -1,10 +1,31 @@
-function App(): JSX.Element {
-  return (
-    <div>
-      <h1>Front-end</h1>
-      <p>Projeto React mínimo.</p>
-    </div>
-  )
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './AuthContext';
+import ProtectedRoute from './ProtectedRoute';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+function RedirectIfLoggedIn({ children }: { children: React.ReactNode }): JSX.Element {
+  const { user, loading } = useAuth();
+  if (loading) return <p style={{ padding: 24 }}>Carregando...</p>;
+  if (user) return <Navigate to="/" replace />;
+  return <>{children}</>;
 }
 
-export default App
+function App(): JSX.Element {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />
+          <Route path="/register" element={<RedirectIfLoggedIn><Register /></RedirectIfLoggedIn>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;

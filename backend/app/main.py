@@ -1,23 +1,31 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.database import engine, get_db
 from app.config import settings
-
+from app.database import Base, engine
+from app.routers import auth
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: criar tabelas se não existirem
-    from app.database import Base
+    import app.models  # noqa: F401 - registra modelos
     Base.metadata.create_all(bind=engine)
     yield
-    # Shutdown
-    pass
 
 
 app = FastAPI(title="Finance API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
 
 
 @app.get("/")
