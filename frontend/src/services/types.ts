@@ -27,6 +27,22 @@ export type BankUpdatePayload = {
   balance?: number;
 };
 
+export type FixedExpense = {
+  id: number;
+  name: string;
+  amount: number | string;
+};
+
+export type FixedExpenseCreatePayload = {
+  name: string;
+  amount: number;
+};
+
+export type FixedExpenseUpdatePayload = {
+  name?: string;
+  amount?: number;
+};
+
 export type TokenResponse = {
   access_token: string;
   token_type?: string;

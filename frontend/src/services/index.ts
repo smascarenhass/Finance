@@ -3,6 +3,7 @@ export { authService } from './authService';
 export { balanceService } from './balanceService';
 export { banksService } from './banksService';
 export { cardsService } from './cardsService';
+export { fixedExpensesService } from './fixedExpensesService';
 export { transactionService } from './transactionService';
 export type {
   User,
@@ -11,6 +12,9 @@ export type {
   Bank,
   BankCreatePayload,
   BankUpdatePayload,
+  FixedExpense,
+  FixedExpenseCreatePayload,
+  FixedExpenseUpdatePayload,
   Card,
   CardCreatePayload,
   CardUpdatePayload,
