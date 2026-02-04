@@ -90,7 +90,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
   const [fabOpen, setFabOpen] = useState(false);
 
   return (
-    <div className="max-w-[520px] w-full relative">
+    <div className="max-w-[520px] w-full relative pb-24">
       <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Início</h1>
 
       <section className="bg-white rounded-xl p-6 mb-6 border border-slate-200 shadow-sm">
