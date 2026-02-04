@@ -6,6 +6,7 @@ from app.database import get_db
 from app.models.user import User
 from app.schemas.auth import Token, UserLogin, UserRegister, UserResponse, UserUpdate
 from app.services.auth_service import get_user_response, login_user, register_user, update_user
+from app.services.bank_service import get_total_balance
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -21,11 +22,13 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserResponse)
-def me(user: User = Depends(get_current_user)):
-    return get_user_response(user)
+def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    total = get_total_balance(db, user.id)
+    return get_user_response(user, total_balance=total)
 
 
 @router.patch("/me", response_model=UserResponse)
 def update_me(data: UserUpdate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     updated = update_user(db, user, data)
-    return get_user_response(updated)
+    total = get_total_balance(db, updated.id)
+    return get_user_response(updated, total_balance=total)

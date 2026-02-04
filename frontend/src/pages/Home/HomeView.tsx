@@ -1,9 +1,11 @@
 import type { FormEvent } from 'react';
 import { TransactionsList } from '../../components';
-import type { CategoryOption, MonthSummary, Transaction } from '../../services/types';
+import type { Bank, CategoryOption, MonthSummary, Transaction } from '../../services/types';
 
 export type HomeViewProps = {
   balance: number | string;
+  banks: Bank[];
+  bankId: number | '';
   monthSummary: MonthSummary | null;
   monthLabel: string;
   transactions: Transaction[];
@@ -24,6 +26,7 @@ export type HomeViewProps = {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onRegisterSalaryClick: () => void;
+  onBankChange: (value: number | '') => void;
   onTypeChange: (value: 'income' | 'expense') => void;
   onCategoryChange: (value: string) => void;
   onAmountChange: (value: string) => void;
@@ -40,6 +43,8 @@ const btnPrimary =
 export function HomeView(props: HomeViewProps): JSX.Element {
   const {
     balance,
+    banks,
+    bankId,
     monthSummary,
     monthLabel,
     transactions,
@@ -58,6 +63,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onPrevMonth,
     onNextMonth,
     onRegisterSalaryClick,
+    onBankChange,
     onTypeChange,
     onCategoryChange,
     onAmountChange,
@@ -174,6 +180,21 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                   {error}
                 </p>
               )}
+              <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Conta</label>
+                <select
+                  value={bankId === '' ? '' : String(bankId)}
+                  onChange={(e) => onBankChange(e.target.value === '' ? '' : Number(e.target.value))}
+                  className={inputClasses}
+                >
+                  <option value="">Selecione a conta</option>
+                  {banks.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-slate-800 mb-1.5">Tipo</label>
                 <select

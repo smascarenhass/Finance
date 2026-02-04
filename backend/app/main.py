@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth, balance, transactions
+from app.routers import auth, balance, banks, transactions
 
 logger = logging.getLogger("finance")
 
@@ -60,12 +60,49 @@ def _ensure_salary_columns():
                 logger.info("Coluna users.%s criada.", col)
 
 
+def _ensure_banks_and_transaction_bank_id():
+    """Adiciona bank_id em transactions; migra usuários existentes para uma conta 'Conta principal'."""
+    with engine.connect() as conn:
+        r = conn.execute(text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'transactions' AND column_name = 'bank_id'"
+        ))
+        if r.fetchone() is None:
+            conn.execute(text(
+                "ALTER TABLE transactions ADD COLUMN bank_id INTEGER NULL REFERENCES banks(id)"
+            ))
+            conn.commit()
+            logger.info("Coluna transactions.bank_id criada.")
+        # Usuários que ainda não têm nenhuma conta: criar "Conta principal" com saldo atual
+        res = conn.execute(text(
+            "SELECT u.id, COALESCE(u.balance, 0) FROM users u "
+            "WHERE NOT EXISTS (SELECT 1 FROM banks b WHERE b.user_id = u.id)"
+        ))
+        for row in res.fetchall():
+            user_id, user_balance = row[0], row[1]
+            conn.execute(text(
+                "INSERT INTO banks (user_id, name, balance) VALUES (:uid, 'Conta principal', :bal)"
+            ), {"uid": user_id, "bal": user_balance})
+            conn.commit()
+            r2 = conn.execute(text(
+                "SELECT id FROM banks WHERE user_id = :uid ORDER BY id DESC LIMIT 1"
+            ), {"uid": user_id})
+            bank_row = r2.fetchone()
+            if bank_row:
+                conn.execute(text(
+                    "UPDATE transactions SET bank_id = :bid WHERE user_id = :uid AND bank_id IS NULL"
+                ), {"bid": bank_row[0], "uid": user_id})
+                conn.commit()
+            logger.info("Migração: user %s -> Conta principal criada.", user_id)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
     Base.metadata.create_all(bind=engine)
     _ensure_balance_column()
     _ensure_salary_columns()
+    _ensure_banks_and_transaction_bank_id()
     yield
 
 
@@ -108,6 +145,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.include_router(auth.router)
 app.include_router(balance.router)
+app.include_router(banks.router)
 app.include_router(transactions.router)
 
 

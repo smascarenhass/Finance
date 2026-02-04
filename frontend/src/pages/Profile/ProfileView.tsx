@@ -87,7 +87,7 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
           </div>
           <div className={fieldClasses}>
             <label className={labelClasses} htmlFor="profile-salary">
-              Salário mensal (entrada fixa)
+              Salário mensal (a receber)
             </label>
             <input
               id="profile-salary"
@@ -98,7 +98,7 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
               value={salaryAmount}
               onChange={(e) => onSalaryAmountChange(e.target.value)}
             />
-            <p className="text-xs text-slate-500 mt-1">Valor que entra todo mês. Use para registrar no botão &quot;Registrar salário&quot; na página inicial.</p>
+            <p className="text-xs text-slate-500 mt-1">Valor previsto que você recebe todo mês. Não é dinheiro na conta — use &quot;Registrar salário deste mês&quot; na página inicial quando o valor cair na conta.</p>
           </div>
           <div className={fieldClasses}>
             <label className={labelClasses} htmlFor="profile-salary-day">
@@ -117,9 +117,9 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
             <p className="text-xs text-slate-500 mt-1">Dia do mês em que o salário cai na conta.</p>
           </div>
           <div className="mb-6">
-            <span className={labelClasses}>Saldo</span>
+            <span className={labelClasses}>Saldo total</span>
             <p className="m-0 text-slate-800 font-medium">R$ {balanceFormatted}</p>
-            <p className="text-xs text-slate-500 mt-1">Alterações de saldo são feitas na página inicial.</p>
+            <p className="text-xs text-slate-500 mt-1">Soma dos saldos das suas contas. Gerencie suas contas e saldos em Contas.</p>
           </div>
 
           <button

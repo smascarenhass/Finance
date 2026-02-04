@@ -32,6 +32,7 @@ class Transaction(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    bank_id = Column(Integer, ForeignKey("banks.id"), nullable=True, index=True)  # conta em que entrou/saiu
     type = Column(String(20), nullable=False)  # income | expense
     category = Column(String(50), nullable=False)
     amount = Column(Numeric(14, 2), nullable=False)
@@ -39,3 +40,4 @@ class Transaction(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user = relationship("User", backref="transactions")
+    bank = relationship("Bank", backref="transactions")

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
-import { balanceService, transactionService } from '../../services';
-import type { CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
+import { balanceService, banksService, transactionService } from '../../services';
+import type { Bank, CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
 import { HomeView } from './HomeView';
 
 const MONTH_NAMES = [
@@ -40,6 +40,8 @@ export function HomeController(): JSX.Element {
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
   const [monthSummary, setMonthSummary] = useState<MonthSummary | null>(null);
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [bankId, setBankId] = useState<number | ''>('');
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -62,6 +64,16 @@ export function HomeController(): JSX.Element {
       setTransactions(list);
     } catch {
       setTransactions([]);
+    }
+  }, []);
+
+  const loadBanks = useCallback(async () => {
+    try {
+      const list = await banksService.getBanks();
+      setBanks(list);
+      setBankId((prev) => (prev === '' && list.length === 1 ? list[0].id : prev));
+    } catch {
+      setBanks([]);
     }
   }, []);
 
@@ -90,6 +102,9 @@ export function HomeController(): JSX.Element {
     loadTransactions();
   }, [loadTransactions]);
   useEffect(() => {
+    loadBanks();
+  }, [loadBanks]);
+  useEffect(() => {
     loadCategories();
   }, [loadCategories]);
   useEffect(() => {
@@ -103,6 +118,11 @@ export function HomeController(): JSX.Element {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
+    const selectedBankId = bankId === '' ? null : Number(bankId);
+    if (!selectedBankId || !banks.some((b) => b.id === selectedBankId)) {
+      setError('Selecione uma conta.');
+      return;
+    }
     const value = parseFloat(amount.replace(',', '.'));
     if (!Number.isFinite(value) || value <= 0) {
       setError('Informe um valor válido.');
@@ -114,6 +134,7 @@ export function HomeController(): JSX.Element {
     }
     try {
       await transactionService.createTransaction({
+        bank_id: selectedBankId,
         type,
         category: category.trim(),
         amount: value,
@@ -192,6 +213,8 @@ export function HomeController(): JSX.Element {
   return (
     <HomeView
       balance={balance}
+      banks={banks}
+      bankId={bankId}
       monthSummary={monthSummary}
       monthLabel={monthLabel}
       transactions={transactions}
@@ -215,6 +238,7 @@ export function HomeController(): JSX.Element {
       onPrevMonth={handlePrevMonth}
       onNextMonth={handleNextMonth}
       onRegisterSalaryClick={handleRegisterSalaryClick}
+      onBankChange={setBankId}
       onTypeChange={setType}
       onCategoryChange={setCategory}
       onAmountChange={setAmount}

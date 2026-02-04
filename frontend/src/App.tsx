@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { AppLayout } from './AppLayout';
 import ProtectedRoute from './ProtectedRoute';
 import Home from './pages/Home';
+import Banks from './pages/Banks';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
@@ -22,6 +23,7 @@ function App(): JSX.Element {
         <Routes>
           <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route index element={<Home />} />
+            <Route path="banks" element={<Banks />} />
             <Route path="profile" element={<Profile />} />
           </Route>
           <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -34,8 +36,11 @@ def login_user(db: Session, data: UserLogin) -> Token:
     return Token(access_token=token)
 
 
-def get_user_response(user: User) -> UserResponse:
-    return UserResponse.model_validate(user)
+def get_user_response(user: User, total_balance: Decimal | None = None) -> UserResponse:
+    data = UserResponse.model_validate(user).model_dump()
+    if total_balance is not None:
+        data["balance"] = total_balance
+    return UserResponse(**data)
 
 
 def update_user(db: Session, user: User, data: UserUpdate) -> User:

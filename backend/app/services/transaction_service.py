@@ -5,26 +5,34 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
+from app.models.bank import Bank
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.transaction import TransactionCreate
 
 
 def create_transaction(db: Session, user: User, data: TransactionCreate) -> Transaction:
+    bank = db.query(Bank).filter(Bank.id == data.bank_id, Bank.user_id == user.id).first()
+    if not bank:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conta não encontrada",
+        )
     amount = data.amount
     if data.type == "expense":
-        current = user.balance or Decimal("0")
+        current = bank.balance or Decimal("0")
         if current < amount:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Saldo insuficiente",
+                detail="Saldo insuficiente nesta conta",
             )
-        user.balance = current - amount
+        bank.balance = current - amount
     else:
-        user.balance = (user.balance or Decimal("0")) + amount
+        bank.balance = (bank.balance or Decimal("0")) + amount
 
     transaction = Transaction(
         user_id=user.id,
+        bank_id=bank.id,
         type=data.type,
         category=data.category,
         amount=amount,
@@ -33,7 +41,7 @@ def create_transaction(db: Session, user: User, data: TransactionCreate) -> Tran
     db.add(transaction)
     db.commit()
     db.refresh(transaction)
-    db.refresh(user)
+    db.refresh(bank)
     return transaction
 
 
@@ -76,7 +84,7 @@ def get_month_summary(
 
 
 def delete_transaction(db: Session, user_id: int, transaction_id: int) -> None:
-    """Remove a transação e reverte o saldo (entrada → subtrai, saída → soma)."""
+    """Remove a transação e reverte o saldo na conta (entrada → subtrai, saída → soma)."""
     transaction = db.query(Transaction).filter(
         Transaction.id == transaction_id,
         Transaction.user_id == user_id,
@@ -86,14 +94,27 @@ def delete_transaction(db: Session, user_id: int, transaction_id: int) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Transação não encontrada",
         )
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
-    current = user.balance or Decimal("0")
-    if transaction.type == "income":
-        user.balance = current - transaction.amount
+    if transaction.bank_id:
+        bank = db.query(Bank).filter(
+            Bank.id == transaction.bank_id,
+            Bank.user_id == user_id,
+        ).first()
+        if bank:
+            current = bank.balance or Decimal("0")
+            if transaction.type == "income":
+                bank.balance = current - transaction.amount
+            else:
+                bank.balance = current + transaction.amount
+            db.refresh(bank)
     else:
-        user.balance = current + transaction.amount
+        # Legado: transação sem bank_id (reverter no user.balance)
+        user = db.query(User).filter(User.id == user_id).first()
+        if user:
+            current = user.balance or Decimal("0")
+            if transaction.type == "income":
+                user.balance = current - transaction.amount
+            else:
+                user.balance = current + transaction.amount
+            db.refresh(user)
     db.delete(transaction)
     db.commit()
-    db.refresh(user)

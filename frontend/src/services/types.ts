@@ -11,6 +11,22 @@ export type BalanceResponse = {
   balance: number | string;
 };
 
+export type Bank = {
+  id: number;
+  name: string;
+  balance: number | string;
+};
+
+export type BankCreatePayload = {
+  name: string;
+  initial_balance?: number;
+};
+
+export type BankUpdatePayload = {
+  name?: string;
+  balance?: number;
+};
+
 export type TokenResponse = {
   access_token: string;
   token_type?: string;
@@ -38,6 +54,7 @@ export type CategoriesResponse = {
 };
 
 export type TransactionCreatePayload = {
+  bank_id: number;
   type: TransactionType;
   category: string;
   amount: number;

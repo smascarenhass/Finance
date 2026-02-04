@@ -12,6 +12,7 @@ from app.models.transaction import (
 
 
 class TransactionCreate(BaseModel):
+    bank_id: int = Field(..., description="Conta (banco) em que a transação entra/sai")
     type: str = Field(..., pattern=f"^({TRANSACTION_TYPE_INCOME}|{TRANSACTION_TYPE_EXPENSE})$")
     category: str
     amount: Decimal = Field(..., gt=0, description="Valor positivo")
@@ -30,6 +31,7 @@ class TransactionCreate(BaseModel):
 
 class TransactionResponse(BaseModel):
     id: int
+    bank_id: int | None
     type: str
     category: str
     amount: Decimal
