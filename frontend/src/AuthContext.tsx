@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import * as api from './api';
-
-type User = { id: number; name: string; email: string };
+import { authService } from './services';
+import type { User } from './services';
 
 type AuthContextType = {
   user: User | null;
@@ -18,7 +17,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
   const [loading, setLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    const me = await api.getMe();
+    const me = await authService.getMe();
     setUser(me);
     setLoading(false);
   }, []);
@@ -28,20 +27,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
   }, [loadUser]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { access_token } = await api.login(email, password);
-    localStorage.setItem('token', access_token);
+    const { access_token } = await authService.login(email, password);
+    authService.setToken(access_token);
     await loadUser();
   }, [loadUser]);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    await api.register(name, email, password);
-    const { access_token } = await api.login(email, password);
-    localStorage.setItem('token', access_token);
+    await authService.register(name, email, password);
+    const { access_token } = await authService.login(email, password);
+    authService.setToken(access_token);
     await loadUser();
   }, [loadUser]);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('token');
+    authService.clearToken();
     setUser(null);
   }, []);
 
