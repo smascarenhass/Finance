@@ -2,6 +2,11 @@ export type User = {
   id: number;
   name: string;
   email: string;
+  balance?: number | string;
+};
+
+export type BalanceResponse = {
+  balance: number | string;
 };
 
 export type TokenResponse = {

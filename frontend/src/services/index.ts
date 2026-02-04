@@ -1,3 +1,4 @@
 export { api, getToken, setToken, clearToken } from './api';
 export { authService } from './authService';
-export type { User, TokenResponse } from './types';
+export { balanceService } from './balanceService';
+export type { User, TokenResponse, BalanceResponse } from './types';

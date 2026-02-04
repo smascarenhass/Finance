@@ -28,10 +28,26 @@ class CorsReflectOriginMiddleware(BaseHTTPMiddleware):
         return response
 
 
+def _ensure_balance_column():
+    """Adiciona a coluna balance na tabela users se não existir (migração em banco já existente)."""
+    with engine.connect() as conn:
+        r = conn.execute(text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'users' AND column_name = 'balance'"
+        ))
+        if r.fetchone() is None:
+            conn.execute(text(
+                "ALTER TABLE users ADD COLUMN balance NUMERIC(14,2) NOT NULL DEFAULT 0"
+            ))
+            conn.commit()
+            logger.info("Coluna users.balance criada.")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
     Base.metadata.create_all(bind=engine)
+    _ensure_balance_column()
     yield
 
 
