@@ -8,6 +8,7 @@ class CardCreate(BaseModel):
     due_day: int = Field(..., ge=1, le=31, description="Dia do vencimento (1-31)")
     closing_day: int = Field(..., ge=1, le=31, description="Dia do fechamento da fatura (1-31)")
     limit: Decimal = Field(Decimal("0"), description="Limite do cartão (R$)")
+    invoice_amount: Decimal = Field(Decimal("0"), description="Valor da fatura do mês (R$)")
 
 
 class CardUpdate(BaseModel):
@@ -15,6 +16,7 @@ class CardUpdate(BaseModel):
     due_day: int | None = Field(None, ge=1, le=31)
     closing_day: int | None = Field(None, ge=1, le=31)
     limit: Decimal | None = None
+    invoice_amount: Decimal | None = None
 
 
 class CardResponse(BaseModel):
@@ -23,6 +25,7 @@ class CardResponse(BaseModel):
     due_day: int
     closing_day: int
     limit: Decimal
+    invoice_amount: Decimal
 
     class Config:
         from_attributes = True

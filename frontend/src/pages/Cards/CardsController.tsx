@@ -3,7 +3,7 @@ import { cardsService } from '../../services';
 import type { Card } from '../../services/types';
 import { CardsView } from './CardsView';
 
-function formatLimit(value: number | string | undefined): string {
+function formatCurrency(value: number | string | undefined): string {
   if (value === undefined || value === null) return '0,00';
   const n = typeof value === 'string' ? parseFloat(value) : value;
   return Number.isNaN(n) ? '0,00' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -19,6 +19,7 @@ export function CardsController(): JSX.Element {
   const [formDueDay, setFormDueDay] = useState('');
   const [formClosingDay, setFormClosingDay] = useState('');
   const [formLimit, setFormLimit] = useState('');
+  const [formInvoiceAmount, setFormInvoiceAmount] = useState('');
 
   const loadCards = useCallback(async () => {
     try {
@@ -39,6 +40,7 @@ export function CardsController(): JSX.Element {
     setFormDueDay('');
     setFormClosingDay('');
     setFormLimit('');
+    setFormInvoiceAmount('');
     setError('');
     setIsModalOpen(true);
   }
@@ -48,7 +50,8 @@ export function CardsController(): JSX.Element {
     setFormName(card.name);
     setFormDueDay(String(card.due_day));
     setFormClosingDay(String(card.closing_day));
-    setFormLimit(formatLimit(card.limit));
+    setFormLimit(formatCurrency(card.limit));
+    setFormInvoiceAmount(formatCurrency(card.invoice_amount));
     setError('');
     setIsModalOpen(true);
   }
@@ -75,6 +78,11 @@ export function CardsController(): JSX.Element {
       setError('Informe um limite válido.');
       return;
     }
+    const invoiceNum = formInvoiceAmount.trim() === '' ? 0 : parseFloat(formInvoiceAmount.replace(',', '.'));
+    if (!Number.isFinite(invoiceNum) || invoiceNum < 0) {
+      setError('Valor da fatura deve ser um número não negativo.');
+      return;
+    }
     try {
       if (editingCard) {
         await cardsService.updateCard(editingCard.id, {
@@ -82,6 +90,7 @@ export function CardsController(): JSX.Element {
           due_day: dueDay,
           closing_day: closingDay,
           limit: limitNum,
+          invoice_amount: invoiceNum,
         });
         setSuccess('Cartão atualizado.');
       } else {
@@ -90,6 +99,7 @@ export function CardsController(): JSX.Element {
           due_day: dueDay,
           closing_day: closingDay,
           limit: limitNum,
+          invoice_amount: invoiceNum,
         });
         setSuccess('Cartão criado.');
       }
@@ -116,7 +126,8 @@ export function CardsController(): JSX.Element {
   return (
     <CardsView
       cards={cards}
-      formatLimit={formatLimit}
+      formatLimit={formatCurrency}
+      formatCurrency={formatCurrency}
       error={error}
       success={success}
       isModalOpen={isModalOpen}
@@ -125,10 +136,12 @@ export function CardsController(): JSX.Element {
       formDueDay={formDueDay}
       formClosingDay={formClosingDay}
       formLimit={formLimit}
+      formInvoiceAmount={formInvoiceAmount}
       onFormNameChange={setFormName}
       onFormDueDayChange={setFormDueDay}
       onFormClosingDayChange={setFormClosingDay}
       onFormLimitChange={setFormLimit}
+      onFormInvoiceAmountChange={setFormInvoiceAmount}
       onOpenNew={openNew}
       onCloseModal={closeModal}
       onSubmit={handleSubmit}

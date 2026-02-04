@@ -96,6 +96,21 @@ def _ensure_banks_and_transaction_bank_id():
             logger.info("Migração: user %s -> Conta principal criada.", user_id)
 
 
+def _ensure_cards_invoice_amount():
+    """Adiciona a coluna invoice_amount na tabela cards se não existir."""
+    with engine.connect() as conn:
+        r = conn.execute(text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'cards' AND column_name = 'invoice_amount'"
+        ))
+        if r.fetchone() is None:
+            conn.execute(text(
+                "ALTER TABLE cards ADD COLUMN invoice_amount NUMERIC(14,2) NOT NULL DEFAULT 0"
+            ))
+            conn.commit()
+            logger.info("Coluna cards.invoice_amount criada.")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
@@ -103,6 +118,7 @@ async def lifespan(app: FastAPI):
     _ensure_balance_column()
     _ensure_salary_columns()
     _ensure_banks_and_transaction_bank_id()
+    _ensure_cards_invoice_amount()
     yield
 
 

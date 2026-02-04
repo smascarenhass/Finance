@@ -1,10 +1,28 @@
-import type { FormEvent } from 'react';
+import { useRef, type FormEvent } from 'react';
 import { Modal } from '../../components';
 import type { Card } from '../../services/types';
+
+/** Extrai dia (1-31) de string digitada: "5", "05", "15/01", "15/" etc. */
+function parseDayFromFormatted(value: string): string {
+  const hasSlash = value.includes('/');
+  const dayPart = hasSlash ? value.split('/')[0].replace(/\D/g, '') : value.replace(/\D/g, '');
+  if (dayPart.length === 0) return '';
+  const day = Math.min(31, Math.max(1, parseInt(dayPart.slice(0, 2), 10) || 1));
+  return String(day);
+}
+
+/** Valor para exibição: 1-9 só o dígito (para poder digitar "15"); 10-31 como "DD/01". */
+function formatDayForDisplay(day: string): string {
+  if (!day) return '';
+  const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
+  if (d >= 1 && d <= 9) return String(d);
+  return `${String(d).padStart(2, '0')}/01`;
+}
 
 export type CardsViewProps = {
   cards: Card[];
   formatLimit: (value: number | string | undefined) => string;
+  formatCurrency: (value: number | string | undefined) => string;
   error: string;
   success: string;
   isModalOpen: boolean;
@@ -13,10 +31,12 @@ export type CardsViewProps = {
   formDueDay: string;
   formClosingDay: string;
   formLimit: string;
+  formInvoiceAmount: string;
   onFormNameChange: (value: string) => void;
   onFormDueDayChange: (value: string) => void;
   onFormClosingDayChange: (value: string) => void;
   onFormLimitChange: (value: string) => void;
+  onFormInvoiceAmountChange: (value: string) => void;
   onOpenNew: () => void;
   onCloseModal: () => void;
   onSubmit: (e: FormEvent) => void;
@@ -35,6 +55,7 @@ export function CardsView(props: CardsViewProps): JSX.Element {
   const {
     cards,
     formatLimit,
+    formatCurrency,
     error,
     success,
     isModalOpen,
@@ -43,10 +64,12 @@ export function CardsView(props: CardsViewProps): JSX.Element {
     formDueDay,
     formClosingDay,
     formLimit,
+    formInvoiceAmount,
     onFormNameChange,
     onFormDueDayChange,
     onFormClosingDayChange,
     onFormLimitChange,
+    onFormInvoiceAmountChange,
     onOpenNew,
     onCloseModal,
     onSubmit,
@@ -54,6 +77,9 @@ export function CardsView(props: CardsViewProps): JSX.Element {
     onDelete,
     submitLabel,
   } = props;
+
+  const dueDateInputRef = useRef<HTMLInputElement>(null);
+  const closingDateInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="max-w-[520px] w-full">
@@ -100,13 +126,17 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                       <span>Dia {card.due_day}</span>
                     </div>
                     <div>
-                      <span className="block text-white/60 text-xs">Fatura</span>
+                      <span className="block text-white/60 text-xs">Fechamento</span>
                       <span>Dia {card.closing_day}</span>
                     </div>
                     <div>
                       <span className="block text-white/60 text-xs">Limite</span>
                       <span>R$ {formatLimit(card.limit)}</span>
                     </div>
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-white/20">
+                    <span className="text-white/60 text-xs">Valor da fatura (mês)</span>
+                    <span className="block text-white font-medium">R$ {formatCurrency(card.invoice_amount)}</span>
                   </div>
                 </div>
               </button>
@@ -157,30 +187,70 @@ export function CardsView(props: CardsViewProps): JSX.Element {
               />
             </div>
             <div>
-              <label className={labelClasses}>Vencimento (dia 1–31)</label>
-              <input
-                type="number"
-                min={1}
-                max={31}
-                className={inputClasses}
-                placeholder="Ex: 10"
-                value={formDueDay}
-                onChange={(e) => onFormDueDayChange(e.target.value)}
-                required
-              />
+              <label className={labelClasses}>Vencimento</label>
+              <div className="relative flex rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
+                  placeholder="dd/mm"
+                  value={formatDayForDisplay(formDueDay)}
+                  onChange={(e) => onFormDueDayChange(parseDayFromFormatted(e.target.value))}
+                  required
+                />
+                <input
+                  ref={dueDateInputRef}
+                  type="date"
+                  aria-hidden
+                  className="sr-only"
+                  value={formDueDay ? `2000-01-${String(formDueDay).padStart(2, '0')}` : ''}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v) onFormDueDayChange(String(new Date(v + 'T12:00:00').getDate()));
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => dueDateInputRef.current?.showPicker?.()}
+                  className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
+                  aria-label="Abrir calendário"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                </button>
+              </div>
             </div>
             <div>
-              <label className={labelClasses}>Fatura (dia do fechamento 1–31)</label>
-              <input
-                type="number"
-                min={1}
-                max={31}
-                className={inputClasses}
-                placeholder="Ex: 5"
-                value={formClosingDay}
-                onChange={(e) => onFormClosingDayChange(e.target.value)}
-                required
-              />
+              <label className={labelClasses}>Fatura (fechamento)</label>
+              <div className="relative flex rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
+                  placeholder="dd/mm"
+                  value={formatDayForDisplay(formClosingDay)}
+                  onChange={(e) => onFormClosingDayChange(parseDayFromFormatted(e.target.value))}
+                  required
+                />
+                <input
+                  ref={closingDateInputRef}
+                  type="date"
+                  aria-hidden
+                  className="sr-only"
+                  value={formClosingDay ? `2000-01-${String(formClosingDay).padStart(2, '0')}` : ''}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v) onFormClosingDayChange(String(new Date(v + 'T12:00:00').getDate()));
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => closingDateInputRef.current?.showPicker?.()}
+                  className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
+                  aria-label="Abrir calendário"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                </button>
+              </div>
             </div>
             <div>
               <label className={labelClasses}>Limite (R$)</label>
@@ -193,6 +263,18 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                 onChange={(e) => onFormLimitChange(e.target.value)}
                 required
               />
+            </div>
+            <div>
+              <label className={labelClasses}>Valor da fatura (R$)</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                className={inputClasses}
+                placeholder="0,00"
+                value={formInvoiceAmount}
+                onChange={(e) => onFormInvoiceAmountChange(e.target.value)}
+              />
+              <p className="text-xs text-slate-500 mt-1">Valor atual da fatura deste mês. Pode ser atualizado ao linkar gastos ao cartão.</p>
             </div>
           </form>
         </Modal>

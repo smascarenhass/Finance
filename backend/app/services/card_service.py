@@ -22,6 +22,7 @@ def create_card(db: Session, user_id: int, data: CardCreate) -> Card:
         due_day=data.due_day,
         closing_day=data.closing_day,
         limit=data.limit,
+        invoice_amount=data.invoice_amount,
     )
     db.add(card)
     db.commit()
@@ -41,6 +42,8 @@ def update_card(db: Session, card_id: int, user_id: int, data: CardUpdate) -> Ca
         card.closing_day = data.closing_day
     if data.limit is not None:
         card.limit = data.limit
+    if data.invoice_amount is not None:
+        card.invoice_amount = data.invoice_amount
     db.commit()
     db.refresh(card)
     return card

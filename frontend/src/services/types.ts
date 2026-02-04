@@ -76,6 +76,7 @@ export type Card = {
   due_day: number;
   closing_day: number;
   limit: number | string;
+  invoice_amount: number | string;
 };
 
 export type CardCreatePayload = {
@@ -83,6 +84,7 @@ export type CardCreatePayload = {
   due_day: number;
   closing_day: number;
   limit: number;
+  invoice_amount?: number;
 };
 
 export type CardUpdatePayload = {
@@ -90,4 +92,5 @@ export type CardUpdatePayload = {
   due_day?: number;
   closing_day?: number;
   limit?: number;
+  invoice_amount?: number;
 };
