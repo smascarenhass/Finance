@@ -1,0 +1,11 @@
+# Desenvolvimento: apenas Node + deps, código montado via volume
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm install
+
+COPY . .
+
+CMD ["npm", "run", "dev"]
