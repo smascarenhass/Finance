@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { cardsService } from '../../services';
-import type { Card } from '../../services/types';
+import { cardsService, transactionService } from '../../services';
+import type { Card, CategoriesResponse, Transaction } from '../../services/types';
 import { CardsView } from './CardsView';
 
 function formatCurrency(value: number | string | undefined): string {
@@ -9,12 +9,32 @@ function formatCurrency(value: number | string | undefined): string {
   return Number.isNaN(n) ? '0,00' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function formatDate(iso: string): string {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return iso;
+  }
+}
+
+function buildCategoryLabels(cats: CategoriesResponse | null): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (!cats) return map;
+  cats.income.forEach((c) => { map[c.value] = c.label; });
+  cats.expense.forEach((c) => { map[c.value] = c.label; });
+  return map;
+}
+
 export function CardsController(): JSX.Element {
   const [cards, setCards] = useState<Card[]>([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
+  const [selectedCard, setSelectedCard] = useState<Card | null>(null);
+  const [cardTransactions, setCardTransactions] = useState<Transaction[]>([]);
+  const [categories, setCategories] = useState<CategoriesResponse | null>(null);
   const [formName, setFormName] = useState('');
   const [formDueDay, setFormDueDay] = useState('');
   const [formClosingDay, setFormClosingDay] = useState('');
@@ -30,9 +50,36 @@ export function CardsController(): JSX.Element {
     }
   }, []);
 
+  const loadCategories = useCallback(async () => {
+    try {
+      const cats = await transactionService.getCategories();
+      setCategories(cats);
+    } catch {
+      setCategories(null);
+    }
+  }, []);
+
+  const loadTransactionsForCard = useCallback(async (cardId: number) => {
+    try {
+      const list = await transactionService.getTransactions();
+      setCardTransactions(list.filter((t) => t.card_id === cardId));
+    } catch {
+      setCardTransactions([]);
+    }
+  }, []);
+
   useEffect(() => {
     loadCards();
   }, [loadCards]);
+
+  useEffect(() => {
+    if (selectedCard) {
+      loadCategories();
+      loadTransactionsForCard(selectedCard.id);
+    } else {
+      setCardTransactions([]);
+    }
+  }, [selectedCard, loadCategories, loadTransactionsForCard]);
 
   function openNew() {
     setEditingCard(null);
@@ -118,17 +165,33 @@ export function CardsController(): JSX.Element {
       await cardsService.deleteCard(id);
       setSuccess('Cartão excluído.');
       if (editingCard?.id === id) closeModal();
+      if (selectedCard?.id === id) setSelectedCard(null);
       await loadCards();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao excluir.');
     }
   }
 
+  async function handleDeleteTransaction(transactionId: number) {
+    try {
+      await transactionService.deleteTransaction(transactionId);
+      if (selectedCard) await loadTransactionsForCard(selectedCard.id);
+    } catch {
+      setError('Erro ao excluir transação.');
+    }
+  }
+
+  const categoryLabels = buildCategoryLabels(categories);
+
   return (
     <CardsView
       cards={cards}
+      selectedCard={selectedCard}
+      cardTransactions={cardTransactions}
+      categoryLabels={categoryLabels}
       formatLimit={formatCurrency}
       formatCurrency={formatCurrency}
+      formatDate={formatDate}
       error={error}
       success={success}
       isModalOpen={isModalOpen}
@@ -146,8 +209,11 @@ export function CardsController(): JSX.Element {
       onOpenNew={openNew}
       onCloseModal={closeModal}
       onSubmit={handleSubmit}
+      onCardClick={setSelectedCard}
+      onBackFromDetail={() => setSelectedCard(null)}
       onEdit={openEdit}
       onDelete={handleDelete}
+      onDeleteTransaction={handleDeleteTransaction}
       submitLabel={editingCard ? 'Salvar' : 'Criar'}
     />
   );
