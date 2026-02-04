@@ -101,22 +101,24 @@ export function AppLayout(): JSX.Element {
           >
             Contas
           </NavLink>
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
-            }
-          >
-            Perfil
-          </NavLink>
         </nav>
         <div className="border-t border-slate-200 p-3">
-          <p className="px-4 py-2 text-xs text-slate-500 truncate" title={user?.email}>
-            {user?.name}
-          </p>
-          <p className="px-4 py-0 text-xs text-slate-400 truncate" title={user?.email}>
-            {user?.email}
-          </p>
+          <NavLink
+            to="/profile"
+            onClick={closeNav}
+            className={({ isActive }) =>
+              `block px-4 py-2 rounded-lg no-underline transition-colors ${
+                isActive ? 'bg-sky-50 text-sky-600' : 'text-slate-700 hover:bg-slate-100'
+              }`
+            }
+          >
+            <p className="text-sm font-medium truncate" title={user?.email}>
+              {user?.name}
+            </p>
+            <p className="text-xs text-slate-500 truncate mt-0.5" title={user?.email}>
+              {user?.email}
+            </p>
+          </NavLink>
           <button
             type="button"
             onClick={handleLogout}
