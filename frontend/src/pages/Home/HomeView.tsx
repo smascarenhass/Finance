@@ -54,6 +54,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     salaryAmount,
     salaryDay,
     totalCardsInvoice,
+    totalFixedExpenses,
     monthSummary,
     monthLabel,
     transactions,
@@ -91,9 +92,10 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
       </section>
 
-      {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 ? (
+      {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
         <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800 mb-3">Previsões do mês</h3>
+          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Previsões do mês</h3>
+          <p className="text-xs text-slate-500 m-0 mb-3">Saldo de hoje + salário − faturas e contas fixas. Sempre atual.</p>
           <div className="space-y-2 text-sm">
             {salaryAmount != null && salaryAmount > 0 && (
               <div className="flex justify-between items-baseline gap-2">
@@ -110,11 +112,21 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                 <span className="text-red-600 font-medium">R$ {formatBalance(totalCardsInvoice)}</span>
               </div>
             )}
+            {totalFixedExpenses > 0 && (
+              <div className="flex justify-between items-baseline gap-2">
+                <span className="text-slate-600">Contas fixas do mês</span>
+                <span className="text-red-600 font-medium">R$ {formatBalance(totalFixedExpenses)}</span>
+              </div>
+            )}
           </div>
           {(() => {
             const saldoNum = typeof balance === 'string' ? parseFloat(balance) : Number(balance);
             const salario = salaryAmount ?? 0;
-            const previsto = (Number.isFinite(saldoNum) ? saldoNum : 0) + salario - totalCardsInvoice;
+            const previsto =
+              (Number.isFinite(saldoNum) ? saldoNum : 0) +
+              salario -
+              totalCardsInvoice -
+              totalFixedExpenses;
             return (
               <div className="mt-3 pt-3 border-t border-slate-200 flex justify-between items-baseline gap-2">
                 <span className="text-slate-700 font-medium">Saldo após previsões (vai sobrar esse mês)</span>
@@ -129,8 +141,11 @@ export function HomeView(props: HomeViewProps): JSX.Element {
 
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Resumo do mês</h3>
-          <div className="flex items-center gap-2">
+          <div>
+            <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Resumo do mês</h3>
+            <p className="text-xs text-slate-500 m-0 mt-0.5">Entradas e saídas do mês selecionado (‹ ›). Projeção com salário e compromissos.</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onPrevMonth}
@@ -172,7 +187,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
             </p>
           </div>
         </div>
-        {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 ? (
+        {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
           <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
             <div className="grid grid-cols-2 gap-3 items-baseline">
               {salaryAmount != null && salaryAmount > 0 && (
@@ -191,14 +206,23 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                   </p>
                 </div>
               )}
+              {totalFixedExpenses > 0 && (
+                <div>
+                  <p className="text-xs text-slate-500 m-0 mb-0.5">Contas fixas do mês</p>
+                  <p className="text-red-600 font-semibold m-0">
+                    R$ {formatBalance(totalFixedExpenses)}
+                  </p>
+                </div>
+              )}
             </div>
             <div>
-              <p className="text-xs text-slate-500 m-0 mb-0.5">Saldo após salário e faturas</p>
+              <p className="text-xs text-slate-500 m-0 mb-0.5">Saldo após salário, faturas e contas fixas</p>
               <p className="text-slate-800 font-semibold m-0">
                 R$ {formatBalance(
                   (Number(monthSummary?.balance_month ?? 0) || 0) +
                   (Number(salaryAmount) || 0) -
-                  (Number(totalCardsInvoice) || 0)
+                  (Number(totalCardsInvoice) || 0) -
+                  (Number(totalFixedExpenses) || 0)
                 )}
               </p>
             </div>

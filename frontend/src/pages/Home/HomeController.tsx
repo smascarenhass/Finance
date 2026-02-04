@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
-import { balanceService, banksService, cardsService, transactionService } from '../../services';
+import { balanceService, banksService, cardsService, fixedExpensesService, transactionService } from '../../services';
 import type { Bank, Card, CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
 import { HomeView } from './HomeView';
 
@@ -44,6 +44,7 @@ export function HomeController(): JSX.Element {
   const [bankId, setBankId] = useState<number | ''>('');
   const [cards, setCards] = useState<Card[]>([]);
   const [cardId, setCardId] = useState<number | ''>('');
+  const [totalFixedExpenses, setTotalFixedExpenses] = useState(0);
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -104,6 +105,19 @@ export function HomeController(): JSX.Element {
       setMonthSummary(null);
     }
   }, [selectedYear, selectedMonth]);
+
+  const loadFixedExpenses = useCallback(async () => {
+    try {
+      const list = await fixedExpensesService.getFixedExpenses();
+      const total = list.reduce((sum, item) => {
+        const n = typeof item.amount === 'string' ? parseFloat(item.amount) : item.amount;
+        return sum + (Number.isFinite(n) ? n : 0);
+      }, 0);
+      setTotalFixedExpenses(total);
+    } catch {
+      setTotalFixedExpenses(0);
+    }
+  }, []);
 
   useEffect(() => {
     loadBalance();
@@ -253,6 +267,7 @@ export function HomeController(): JSX.Element {
       salaryAmount={salaryAmount}
       salaryDay={salaryDay}
       totalCardsInvoice={totalCardsInvoice}
+      totalFixedExpenses={totalFixedExpenses}
       monthSummary={monthSummary}
       monthLabel={monthLabel}
       transactions={transactions}
