@@ -69,3 +69,25 @@ export type MonthSummary = {
   balance_month: number | string;
   transactions_count: number;
 };
+
+export type Card = {
+  id: number;
+  name: string;
+  due_day: number;
+  closing_day: number;
+  limit: number | string;
+};
+
+export type CardCreatePayload = {
+  name: string;
+  due_day: number;
+  closing_day: number;
+  limit: number;
+};
+
+export type CardUpdatePayload = {
+  name?: string;
+  due_day?: number;
+  closing_day?: number;
+  limit?: number;
+};

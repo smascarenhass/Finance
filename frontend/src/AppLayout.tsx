@@ -86,6 +86,14 @@ export function AppLayout(): JSX.Element {
             Contas
           </NavLink>
           <NavLink
+            to="/cards"
+            className={({ isActive }) =>
+              `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
+            }
+          >
+            Cartões
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) =>
               `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`

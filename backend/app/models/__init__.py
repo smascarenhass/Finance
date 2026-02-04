@@ -1,3 +1,4 @@
 from app.models.bank import Bank  # noqa: F401
+from app.models.card import Card  # noqa: F401
 from app.models.transaction import Transaction  # noqa: F401
 from app.models.user import User  # noqa: F401
