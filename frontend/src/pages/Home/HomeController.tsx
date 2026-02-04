@@ -176,6 +176,19 @@ export function HomeController(): JSX.Element {
     user.salary_amount !== '' &&
     (typeof user.salary_amount === 'number' ? user.salary_amount > 0 : parseFloat(String(user.salary_amount)) > 0);
 
+  async function handleDeleteTransaction(id: number) {
+    if (!window.confirm('Excluir esta transação? O saldo será ajustado.')) return;
+    setError('');
+    try {
+      await transactionService.deleteTransaction(id);
+      await loadBalance();
+      await loadTransactions();
+      await loadMonthSummary();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao excluir.');
+    }
+  }
+
   return (
     <HomeView
       balance={balance}
@@ -207,6 +220,7 @@ export function HomeController(): JSX.Element {
       onAmountChange={setAmount}
       onDescriptionChange={setDescription}
       onSubmit={handleSubmit}
+      onDeleteTransaction={handleDeleteTransaction}
     />
   );
 }

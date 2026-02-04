@@ -26,4 +26,8 @@ export const transactionService = {
       params: { year: String(year), month: String(month) },
     });
   },
+
+  async deleteTransaction(id: number): Promise<void> {
+    await api.delete(`/transactions/${id}`);
+  },
 };

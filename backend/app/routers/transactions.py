@@ -13,6 +13,7 @@ from app.schemas.transaction import (
 )
 from app.services.transaction_service import (
     create_transaction,
+    delete_transaction,
     get_month_summary,
     list_transactions,
 )
@@ -65,3 +66,12 @@ def create_user_transaction(
     db: Session = Depends(get_db),
 ):
     return create_transaction(db, user, data)
+
+
+@router.delete("/{transaction_id}", status_code=204)
+def delete_user_transaction(
+    transaction_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    delete_transaction(db, user.id, transaction_id)

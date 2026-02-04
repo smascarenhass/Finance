@@ -29,6 +29,7 @@ export type HomeViewProps = {
   onAmountChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onSubmit: (e: FormEvent) => void;
+  onDeleteTransaction?: (id: number) => void;
 };
 
 const inputClasses =
@@ -62,6 +63,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onAmountChange,
     onDescriptionChange,
     onSubmit,
+    onDeleteTransaction,
   } = props;
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
@@ -237,6 +239,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         categoryLabels={categoryLabels}
         formatBalance={formatBalance}
         formatDate={formatDate}
+        onDelete={onDeleteTransaction}
       />
     </div>
   );

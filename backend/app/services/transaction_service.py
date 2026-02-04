@@ -73,3 +73,27 @@ def get_month_summary(
     total_income = sum(t.amount for t in transactions if t.type == "income")
     total_expense = sum(t.amount for t in transactions if t.type == "expense")
     return (total_income, total_expense, len(transactions))
+
+
+def delete_transaction(db: Session, user_id: int, transaction_id: int) -> None:
+    """Remove a transação e reverte o saldo (entrada → subtrai, saída → soma)."""
+    transaction = db.query(Transaction).filter(
+        Transaction.id == transaction_id,
+        Transaction.user_id == user_id,
+    ).first()
+    if not transaction:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Transação não encontrada",
+        )
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado")
+    current = user.balance or Decimal("0")
+    if transaction.type == "income":
+        user.balance = current - transaction.amount
+    else:
+        user.balance = current + transaction.amount
+    db.delete(transaction)
+    db.commit()
+    db.refresh(user)
