@@ -32,48 +32,57 @@ export function HomeView(props: HomeViewProps): JSX.Element {
   } = props;
 
   return (
-    <div style={{ maxWidth: 600, margin: '2rem auto', padding: 16 }}>
-      <h1>Home</h1>
-      <p>Olá, <strong>{userName}</strong> ({userEmail}).</p>
+    <div className="app-home">
+      <header className="app-home__header">
+        <div>
+          <h1 className="app-title" style={{ margin: 0 }}>Finance</h1>
+          <p className="app-home__user">Olá, <strong>{userName}</strong> · {userEmail}</p>
+        </div>
+        <button type="button" className="app-btn app-btn--ghost" onClick={onLogout}>
+          Sair
+        </button>
+      </header>
 
-      <section style={{ marginTop: 24, marginBottom: 24 }}>
-        <h2 style={{ fontSize: '1.1rem', marginBottom: 8 }}>Saldo</h2>
-        <p style={{ fontSize: '1.5rem', fontWeight: 700 }}>R$ {formatBalance(balance)}</p>
+      <section className="app-balance-card">
+        <p className="app-balance-label">Saldo disponível</p>
+        <p className="app-balance-value">R$ {formatBalance(balance)}</p>
       </section>
 
-      {error && <p style={{ color: 'red', marginBottom: 8 }}>{error}</p>}
+      {error && <p className="app-error">{error}</p>}
 
-      <section style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Adicionar dinheiro</h3>
-        <form onSubmit={onAddSubmit} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <section className="app-actions-card">
+        <h3>Adicionar dinheiro</h3>
+        <form onSubmit={onAddSubmit} className="app-actions-row">
           <input
             type="text"
             inputMode="decimal"
+            className="app-input"
             placeholder="0,00"
             value={addAmount}
             onChange={(e) => onAddAmountChange(e.target.value)}
-            style={{ width: 120, padding: 8 }}
           />
-          <button type="submit">Adicionar</button>
+          <button type="submit" className="app-btn app-btn--primary">
+            Adicionar
+          </button>
         </form>
       </section>
 
-      <section style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Remover dinheiro</h3>
-        <form onSubmit={onRemoveSubmit} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <section className="app-actions-card">
+        <h3>Remover dinheiro</h3>
+        <form onSubmit={onRemoveSubmit} className="app-actions-row">
           <input
             type="text"
             inputMode="decimal"
+            className="app-input"
             placeholder="0,00"
             value={removeAmount}
             onChange={(e) => onRemoveAmountChange(e.target.value)}
-            style={{ width: 120, padding: 8 }}
           />
-          <button type="submit">Remover</button>
+          <button type="submit" className="app-btn app-btn--primary">
+            Remover
+          </button>
         </form>
       </section>
-
-      <button type="button" onClick={onLogout}>Sair</button>
     </div>
   );
 }
