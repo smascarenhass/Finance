@@ -82,6 +82,13 @@ export function AccountsController(): JSX.Element {
     setIsModalOpen(true);
   }
 
+  function handleSelectStreaming(name: string, amount: number) {
+    setNewName(name);
+    setNewAmount(amount > 0 ? formatAmount(amount) : '');
+    setError('');
+    setIsModalOpen(true);
+  }
+
   async function handleSubmitNew(e: FormEvent) {
     e.preventDefault();
     setError('');
@@ -126,6 +133,7 @@ export function AccountsController(): JSX.Element {
       onOpenNew={handleOpenNew}
       onCloseNew={() => setIsModalOpen(false)}
       onSubmitNew={handleSubmitNew}
+      onSelectStreaming={handleSelectStreaming}
     />
   );
 }

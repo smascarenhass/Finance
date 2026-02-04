@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import type { FixedExpense } from '../../services/types';
+import { STREAMING_SERVICES } from './streamingOptions';
 
 export type AccountsViewProps = {
   items: FixedExpense[];
@@ -23,6 +24,7 @@ export type AccountsViewProps = {
   onOpenNew: () => void;
   onCloseNew: () => void;
   onSubmitNew: (e: FormEvent) => void;
+  onSelectStreaming: (name: string, amount: number) => void;
 };
 
 const inputClasses =
@@ -54,6 +56,7 @@ export function AccountsView(props: AccountsViewProps): JSX.Element {
     onOpenNew,
     onCloseNew,
     onSubmitNew,
+    onSelectStreaming,
   } = props;
 
   const total = items.reduce((sum, i) => {
@@ -158,38 +161,77 @@ export function AccountsView(props: AccountsViewProps): JSX.Element {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onCloseNew}>
-          <div className="bg-white rounded-xl shadow-lg border border-slate-200 w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-semibold text-slate-800 m-0 mb-4">Nova conta fixa</h2>
-            <form onSubmit={onSubmitNew} className="space-y-3">
-              <div>
-                <label className={labelClasses}>Nome</label>
-                <input
-                  type="text"
-                  className={inputClasses}
-                  placeholder="Ex: Energia, Internet, Streaming"
-                  value={newName}
-                  onChange={(e) => onNewNameChange(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className={labelClasses}>Valor mensal (R$)</label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  className={inputClasses}
-                  placeholder="0,00"
-                  value={newAmount}
-                  onChange={(e) => onNewAmountChange(e.target.value)}
-                />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={onCloseNew} className="flex-1 py-2.5 px-5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
-                  Cancelar
-                </button>
-                <button type="submit" className={`flex-1 ${btnPrimary}`}>Criar</button>
-              </div>
-            </form>
+          <div
+            className="bg-white rounded-xl shadow-lg border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4 border-b border-slate-200 shrink-0">
+              <h2 className="text-lg font-semibold text-slate-800 m-0">Nova conta fixa</h2>
+            </div>
+            <div className="p-4 overflow-y-auto flex-1 min-h-0">
+              <section className="mb-4">
+                <h3 className="text-[0.9375rem] font-semibold text-slate-800 m-0 mb-1.5">Streaming (por plano)</h3>
+                <p className="text-xs text-slate-500 m-0 mb-3">
+                  Clique no plano para preencher nome e valor. Ajuste se quiser abaixo e clique em Criar.
+                </p>
+                <div className="space-y-3 max-h-[240px] overflow-y-auto pr-1">
+                  {STREAMING_SERVICES.map((service) => (
+                    <div key={service.name}>
+                      <p className="text-xs font-medium text-slate-600 m-0 mb-1">{service.name}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {service.plans.map((plan) => {
+                          const displayName = service.plans.length > 1 ? `${service.name} – ${plan.label}` : service.name;
+                          return (
+                            <button
+                              key={plan.label}
+                              type="button"
+                              onClick={() => onSelectStreaming(displayName, plan.amount)}
+                              className="py-1.5 px-2.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 bg-white hover:border-sky-400 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+                            >
+                              {plan.label}
+                              {plan.amount > 0 ? ` · R$ ${formatAmount(plan.amount)}` : ''}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <p className="text-xs text-slate-500 m-0 mb-2">Ou preencha manualmente:</p>
+              <form id="new-fixed-expense-form" onSubmit={onSubmitNew} className="space-y-3">
+                <div>
+                  <label className={labelClasses}>Nome</label>
+                  <input
+                    type="text"
+                    className={inputClasses}
+                    placeholder="Ex: Energia, Internet, Streaming"
+                    value={newName}
+                    onChange={(e) => onNewNameChange(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={labelClasses}>Valor mensal (R$)</label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className={inputClasses}
+                    placeholder="0,00"
+                    value={newAmount}
+                    onChange={(e) => onNewAmountChange(e.target.value)}
+                  />
+                </div>
+              </form>
+            </div>
+            <div className="p-4 border-t border-slate-200 flex gap-2 shrink-0">
+              <button type="button" onClick={onCloseNew} className="flex-1 py-2.5 px-5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+                Cancelar
+              </button>
+              <button type="submit" form="new-fixed-expense-form" className={`flex-1 ${btnPrimary}`}>
+                Criar
+              </button>
+            </div>
           </div>
         </div>
       )}
