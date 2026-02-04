@@ -5,14 +5,14 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
+    strictPort: true,
     watch: {
-      // Necessário no Docker: alterações no volume são detectadas por polling
+      // Obrigatório no Docker: volume montado não dispara inotify; polling detecta mudanças
       usePolling: true,
+      interval: 500,
     },
     hmr: {
-      // HMR no Docker: o browser conecta em localhost:5173 (porta mapeada)
-      host: 'localhost',
-      port: 5173,
+      // Usa o mesmo host da página (funciona com localhost ou IP na rede)
       clientPort: 5173,
     },
   },

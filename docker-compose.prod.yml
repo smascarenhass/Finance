@@ -1,0 +1,7 @@
+# Produção: expõe frontend na porta 80 (use com docker-compose.yml)
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  frontend:
+    ports:
+      - "80:80"

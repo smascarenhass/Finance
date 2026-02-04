@@ -31,8 +31,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    ports:
-      - "80:80"
 
 volumes:
   postgres_data:

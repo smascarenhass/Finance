@@ -1,6 +1,7 @@
 # Desenvolvimento com hot reload (front e back)
-# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
-# Frontend em http://localhost:5173 | Backend em http://localhost:8000
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Frontend: http://localhost:8080 ou http://localhost:5173 (mudanças refletem na hora)
+# Backend: http://localhost:8000
 
 services:
   backend:
@@ -16,12 +17,14 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.dev
     ports:
+      - "8080:5173"
       - "5173:5173"
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
     environment:
       - VITE_API_URL=http://localhost:8000
+      - CHOKIDAR_USEPOLLING=true
     command: sh -c "npm install && npm run dev"
 
 volumes:
