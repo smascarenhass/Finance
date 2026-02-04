@@ -18,6 +18,17 @@ export type RequestOptions = RequestInit & {
   params?: Record<string, string>;
 };
 
+/** Interceptor: adiciona o token de autenticação em toda requisição à API. */
+function authInterceptor(init: RequestInit): RequestInit {
+  const token = getToken();
+  const headers = new Headers(init.headers);
+  headers.set('Content-Type', 'application/json');
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  return { ...init, headers };
+}
+
 async function request<T>(
   path: string,
   options: RequestOptions = {}
@@ -27,15 +38,8 @@ async function request<T>(
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   }
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    ...(init.headers as Record<string, string>),
-  };
-  const token = getToken();
-  if (token) {
-    (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
-  }
-  const res = await fetch(url.toString(), { ...init, headers });
+  const initWithAuth = authInterceptor(init);
+  const res = await fetch(url.toString(), initWithAuth);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(typeof data.detail === 'string' ? data.detail : 'Erro na requisição');
