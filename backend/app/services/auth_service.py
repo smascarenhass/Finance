@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import create_access_token, hash_password, verify_password
 from app.models.user import User
-from app.schemas.auth import Token, UserLogin, UserRegister, UserResponse
+from app.schemas.auth import Token, UserLogin, UserRegister, UserResponse, UserUpdate
 
 
 def register_user(db: Session, data: UserRegister) -> User:
@@ -36,3 +36,18 @@ def login_user(db: Session, data: UserLogin) -> Token:
 
 def get_user_response(user: User) -> UserResponse:
     return UserResponse.model_validate(user)
+
+
+def update_user(db: Session, user: User, data: UserUpdate) -> User:
+    if data.name is not None:
+        user.name = data.name
+    if data.email is not None:
+        if data.email != user.email and db.query(User).filter(User.email == data.email).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email já cadastrado",
+            )
+        user.email = data.email
+    db.commit()
+    db.refresh(user)
+    return user

@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
 export type HomeViewProps = {
   userName: string;
@@ -42,16 +43,28 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         <div>
           <h1 className="text-2xl font-semibold text-slate-800 m-0">Finance</h1>
           <p className="text-[0.9375rem] text-slate-500 mt-0">
-            Olá, <strong className="text-slate-800 font-semibold">{userName}</strong> · {userEmail}
+            Olá,{' '}
+            <Link to="/profile" className="text-sky-500 hover:text-sky-600 font-semibold no-underline hover:underline">
+              {userName}
+            </Link>{' '}
+            · {userEmail}
           </p>
         </div>
-        <button
-          type="button"
-          className="py-2.5 px-5 text-slate-500 hover:text-sky-500 bg-transparent font-medium rounded-lg cursor-pointer border-0 transition-colors"
-          onClick={onLogout}
-        >
-          Sair
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/profile"
+            className="py-2.5 px-5 text-slate-500 hover:text-sky-500 font-medium rounded-lg transition-colors"
+          >
+            Perfil
+          </Link>
+          <button
+            type="button"
+            className="py-2.5 px-5 text-slate-500 hover:text-sky-500 bg-transparent font-medium rounded-lg cursor-pointer border-0 transition-colors"
+            onClick={onLogout}
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
       <section className="bg-white rounded-xl p-6 mb-6 border border-slate-200 shadow-sm">

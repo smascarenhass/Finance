@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './AuthContext';
 import ProtectedRoute from './ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Profile from './pages/Profile';
 import Register from './pages/Register';
 
 function RedirectIfLoggedIn({ children }: { children: ReactNode }): JSX.Element {
@@ -19,6 +20,7 @@ function App(): JSX.Element {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />
           <Route path="/register" element={<RedirectIfLoggedIn><Register /></RedirectIfLoggedIn>} />
           <Route path="*" element={<Navigate to="/" replace />} />

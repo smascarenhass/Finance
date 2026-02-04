@@ -23,6 +23,11 @@ export const authService = {
     }
   },
 
+  async updateProfile(data: { name?: string; email?: string }): Promise<User> {
+    const user = await api.patch<User>('/auth/me', data);
+    return user;
+  },
+
   setToken,
   clearToken,
 };
