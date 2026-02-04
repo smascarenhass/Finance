@@ -17,6 +17,7 @@ class TransactionCreate(BaseModel):
     category: str
     amount: Decimal = Field(..., gt=0, description="Valor positivo")
     description: str | None = None
+    card_id: int | None = Field(None, description="Se saída: cartão em que o gasto entra na fatura")
 
     model_config = {"json_schema_extra": {"example": {"type": "income", "category": "salary", "amount": "1500.00"}}}
 
@@ -26,12 +27,15 @@ class TransactionCreate(BaseModel):
             raise ValueError(f"Para entrada use uma destas categorias: {CATEGORIES_INCOME}")
         if self.type == TRANSACTION_TYPE_EXPENSE and self.category not in CATEGORIES_EXPENSE:
             raise ValueError(f"Para saída use uma destas categorias: {CATEGORIES_EXPENSE}")
+        if self.type == TRANSACTION_TYPE_INCOME and self.card_id is not None:
+            raise ValueError("card_id só pode ser informado para saída (expense)")
         return self
 
 
 class TransactionResponse(BaseModel):
     id: int
     bank_id: int | None
+    card_id: int | None
     type: str
     category: str
     amount: Decimal

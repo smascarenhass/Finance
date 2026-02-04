@@ -50,7 +50,13 @@ async function request<T>(
   const res = await fetch(url.toString(), initWithAuth);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(typeof data.detail === 'string' ? data.detail : 'Erro na requisição');
+    const message =
+      typeof data.detail === 'string'
+        ? data.detail
+        : Array.isArray(data.detail) && data.detail.length > 0
+          ? (data.detail[0].msg ?? data.detail[0].message ?? String(data.detail[0]))
+          : 'Erro na requisição';
+    throw new Error(message);
   }
   return data as T;
 }

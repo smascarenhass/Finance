@@ -43,6 +43,7 @@ export function HomeController(): JSX.Element {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [bankId, setBankId] = useState<number | ''>('');
   const [cards, setCards] = useState<Card[]>([]);
+  const [cardId, setCardId] = useState<number | ''>('');
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -72,7 +73,6 @@ export function HomeController(): JSX.Element {
     try {
       const list = await banksService.getBanks();
       setBanks(list);
-      setBankId((prev) => (prev === '' && list.length === 1 ? list[0].id : prev));
     } catch {
       setBanks([]);
     }
@@ -126,14 +126,20 @@ export function HomeController(): JSX.Element {
 
   useEffect(() => {
     setCategory('');
+    if (type === 'income') setCardId('');
   }, [type]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    const selectedBankId = bankId === '' ? null : Number(bankId);
-    if (!selectedBankId || !banks.some((b) => b.id === selectedBankId)) {
-      setError('Selecione uma conta.');
+    const chosenBank =
+      bankId !== '' && banks.some((b) => b.id === bankId)
+        ? banks.find((b) => b.id === bankId)!
+        : banks.length > 0
+          ? banks[0]
+          : null;
+    if (!chosenBank) {
+      setError('Cadastre uma conta em Contas para registrar transações.');
       return;
     }
     const value = parseFloat(amount.replace(',', '.'));
@@ -147,18 +153,21 @@ export function HomeController(): JSX.Element {
     }
     try {
       await transactionService.createTransaction({
-        bank_id: selectedBankId,
+        bank_id: chosenBank.id,
         type,
         category: category.trim(),
         amount: value,
         description: description.trim() || undefined,
+        card_id: type === 'expense' && cardId !== '' && cards.some((c) => c.id === cardId) ? cardId : undefined,
       });
       setAmount('');
       setDescription('');
+      setCardId('');
       setIsModalOpen(false);
       await loadBalance();
       await loadTransactions();
       await loadMonthSummary();
+      await loadCards();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar.');
     }
@@ -221,13 +230,14 @@ export function HomeController(): JSX.Element {
   }, 0);
 
   async function handleDeleteTransaction(id: number) {
-    if (!window.confirm('Excluir esta transação? O saldo será ajustado.')) return;
+    if (!window.confirm('Excluir esta transação? O saldo (e a fatura do cartão, se houver) será ajustado.')) return;
     setError('');
     try {
       await transactionService.deleteTransaction(id);
       await loadBalance();
       await loadTransactions();
       await loadMonthSummary();
+      await loadCards();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao excluir.');
     }
@@ -237,7 +247,9 @@ export function HomeController(): JSX.Element {
     <HomeView
       balance={balance}
       banks={banks}
-      bankId={bankId}
+      cards={cards}
+      cardId={cardId}
+      onCardChange={setCardId}
       salaryAmount={salaryAmount}
       salaryDay={salaryDay}
       totalCardsInvoice={totalCardsInvoice}

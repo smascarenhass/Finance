@@ -5,7 +5,9 @@ import type { Bank, CategoryOption, MonthSummary, Transaction } from '../../serv
 export type HomeViewProps = {
   balance: number | string;
   banks: Bank[];
-  bankId: number | '';
+  cards: { id: number; name: string }[];
+  cardId: number | '';
+  onCardChange: (value: number | '') => void;
   salaryAmount: number | null;
   salaryDay: number | null;
   totalCardsInvoice: number;
@@ -29,7 +31,6 @@ export type HomeViewProps = {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onRegisterSalaryClick: () => void;
-  onBankChange: (value: number | '') => void;
   onTypeChange: (value: 'income' | 'expense') => void;
   onCategoryChange: (value: string) => void;
   onAmountChange: (value: string) => void;
@@ -47,7 +48,9 @@ export function HomeView(props: HomeViewProps): JSX.Element {
   const {
     balance,
     banks,
-    bankId,
+    cards,
+    cardId,
+    onCardChange,
     salaryAmount,
     salaryDay,
     totalCardsInvoice,
@@ -69,7 +72,6 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onPrevMonth,
     onNextMonth,
     onRegisterSalaryClick,
-    onBankChange,
     onTypeChange,
     onCategoryChange,
     onAmountChange,
@@ -223,21 +225,6 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                 </p>
               )}
               <div>
-                <label className="block text-sm font-medium text-slate-800 mb-1.5">Conta</label>
-                <select
-                  value={bankId === '' ? '' : String(bankId)}
-                  onChange={(e) => onBankChange(e.target.value === '' ? '' : Number(e.target.value))}
-                  className={inputClasses}
-                >
-                  <option value="">Selecione a conta</option>
-                  {banks.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
                 <label className="block text-sm font-medium text-slate-800 mb-1.5">Tipo</label>
                 <select
                   value={type}
@@ -248,6 +235,24 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                   <option value="expense">Saída</option>
                 </select>
               </div>
+              {type === 'expense' && cards.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-800 mb-1.5">Cartão (adicionar à fatura)</label>
+                  <select
+                    value={cardId === '' ? '' : String(cardId)}
+                    onChange={(e) => onCardChange(e.target.value === '' ? '' : Number(e.target.value))}
+                    className={inputClasses}
+                  >
+                    <option value="">Nenhum</option>
+                    {cards.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-slate-500 mt-1">Opcional. Se escolher um cartão, o valor será somado à fatura dele.</p>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-slate-800 mb-1.5">Categoria</label>
                 <select value={category} onChange={(e) => onCategoryChange(e.target.value)} className={inputClasses}>

@@ -41,6 +41,7 @@ export type Transaction = {
   amount: number | string;
   description: string | null;
   created_at: string;
+  card_id?: number | null;
 };
 
 export type CategoryOption = {
@@ -59,6 +60,7 @@ export type TransactionCreatePayload = {
   category: string;
   amount: number;
   description?: string | null;
+  card_id?: number | null;
 };
 
 export type MonthSummary = {

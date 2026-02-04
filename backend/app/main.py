@@ -120,6 +120,21 @@ def _ensure_cards_invoice_amount():
             logger.info("Coluna cards.invoice_amount criada.")
 
 
+def _ensure_transaction_card_id():
+    """Adiciona a coluna card_id na tabela transactions se não existir."""
+    with engine.connect() as conn:
+        r = conn.execute(text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'transactions' AND column_name = 'card_id'"
+        ))
+        if r.fetchone() is None:
+            conn.execute(text(
+                "ALTER TABLE transactions ADD COLUMN card_id INTEGER NULL REFERENCES cards(id)"
+            ))
+            conn.commit()
+            logger.info("Coluna transactions.card_id criada.")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
@@ -128,6 +143,7 @@ async def lifespan(app: FastAPI):
     _ensure_salary_columns()
     _ensure_banks_and_transaction_bank_id()
     _ensure_cards_invoice_amount()
+    _ensure_transaction_card_id()
     yield
 
 

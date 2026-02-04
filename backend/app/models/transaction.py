@@ -33,6 +33,7 @@ class Transaction(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     bank_id = Column(Integer, ForeignKey("banks.id"), nullable=True, index=True)  # conta em que entrou/saiu
+    card_id = Column(Integer, ForeignKey("cards.id"), nullable=True, index=True)  # se saída no cartão, aumenta a fatura
     type = Column(String(20), nullable=False)  # income | expense
     category = Column(String(50), nullable=False)
     amount = Column(Numeric(14, 2), nullable=False)
@@ -41,3 +42,4 @@ class Transaction(Base):
 
     user = relationship("User", backref="transactions")
     bank = relationship("Bank", backref="transactions")
+    card = relationship("Card", backref="transactions")

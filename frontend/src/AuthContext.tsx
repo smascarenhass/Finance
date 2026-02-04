@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
 
   const login = useCallback(async (email: string, password: string) => {
     const { access_token } = await authService.login(email, password);
-    authService.setToken(access_token);
+    if (access_token) authService.setToken(access_token);
     await loadUser();
   }, [loadUser]);
 

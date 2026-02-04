@@ -4,7 +4,11 @@ import type { TokenResponse, User } from './types';
 export const authService = {
   async login(email: string, password: string): Promise<TokenResponse> {
     const data = await api.post<TokenResponse>('/auth/login', { email, password });
-    return data;
+    const token = data?.access_token;
+    if (typeof token !== 'string' || !token.trim()) {
+      throw new Error('Resposta de login inválida. Tente novamente.');
+    }
+    return { ...data, access_token: token };
   },
 
   async register(name: string, email: string, password: string): Promise<User> {
