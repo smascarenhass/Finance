@@ -117,7 +117,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
             const previsto = (Number.isFinite(saldoNum) ? saldoNum : 0) + salario - totalCardsInvoice;
             return (
               <div className="mt-3 pt-3 border-t border-slate-200 flex justify-between items-baseline gap-2">
-                <span className="text-slate-700 font-medium">Saldo após previsões</span>
+                <span className="text-slate-700 font-medium">Saldo após previsões (vai sobrar esse mês)</span>
                 <span className={`font-semibold ${previsto >= 0 ? 'text-slate-800' : 'text-red-600'}`}>
                   R$ {formatBalance(previsto)}
                 </span>

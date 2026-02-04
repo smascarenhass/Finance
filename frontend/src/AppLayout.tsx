@@ -83,7 +83,7 @@ export function AppLayout(): JSX.Element {
               `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
             }
           >
-            Contas
+            Bancos
           </NavLink>
           <NavLink
             to="/cards"

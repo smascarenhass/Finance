@@ -57,7 +57,7 @@ export function BanksView(props: BanksViewProps): JSX.Element {
 
   return (
     <div className="max-w-[520px] w-full">
-      <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Contas</h1>
+      <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Bancos</h1>
       <p className="text-slate-500 text-sm mb-4">
         Cadastre seus bancos e quanto tem em cada um. O saldo total é a soma de todas as contas.
       </p>

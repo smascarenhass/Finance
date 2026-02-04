@@ -139,7 +139,7 @@ export function HomeController(): JSX.Element {
           ? banks[0]
           : null;
     if (!chosenBank) {
-      setError('Cadastre uma conta em Contas para registrar transações.');
+      setError('Cadastre uma conta em Bancos para registrar transações.');
       return;
     }
     const value = parseFloat(amount.replace(',', '.'));

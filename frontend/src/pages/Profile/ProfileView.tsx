@@ -119,7 +119,7 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
           <div className="mb-6">
             <span className={labelClasses}>Saldo total</span>
             <p className="m-0 text-slate-800 font-medium">R$ {balanceFormatted}</p>
-            <p className="text-xs text-slate-500 mt-1">Soma dos saldos das suas contas. Gerencie suas contas e saldos em Contas.</p>
+            <p className="text-xs text-slate-500 mt-1">Soma dos saldos das suas contas. Gerencie suas contas e saldos em Bancos.</p>
           </div>
 
           <button
