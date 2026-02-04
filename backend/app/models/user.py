@@ -1,4 +1,6 @@
-from sqlalchemy import Column, Integer, String
+from decimal import Decimal
+
+from sqlalchemy import Column, Integer, Numeric, String
 
 from app.database import Base
 
@@ -10,3 +12,4 @@ class User(Base):
     name = Column(String(255), nullable=False)
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
+    balance = Column(Numeric(14, 2), nullable=False, default=Decimal("0"), server_default="0")

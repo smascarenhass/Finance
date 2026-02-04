@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic import BaseModel, EmailStr
 
 
@@ -21,6 +23,7 @@ class UserResponse(BaseModel):
     id: int
     name: str
     email: str
+    balance: Decimal = Decimal("0")
 
     class Config:
         from_attributes = True
