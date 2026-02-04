@@ -1,4 +1,4 @@
-import { api, clearToken, setToken } from './api';
+import { api, clearToken, getToken, setToken } from './api';
 import type { TokenResponse, User } from './types';
 
 export const authService = {
@@ -13,10 +13,12 @@ export const authService = {
   },
 
   async getMe(): Promise<User | null> {
+    if (!getToken()) return null;
     try {
       const user = await api.get<User>('/auth/me');
       return user;
     } catch {
+      clearToken(); // token inválido ou expirado
       return null;
     }
   },
