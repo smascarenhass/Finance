@@ -5,8 +5,17 @@ from app.auth import get_current_user
 from app.database import get_db
 from app.models.transaction import CATEGORIES_EXPENSE, CATEGORIES_INCOME, CATEGORY_LABELS
 from app.models.user import User
-from app.schemas.transaction import CategoryOption, TransactionCreate, TransactionResponse
-from app.services.transaction_service import create_transaction, list_transactions
+from app.schemas.transaction import (
+    CategoryOption,
+    MonthSummaryResponse,
+    TransactionCreate,
+    TransactionResponse,
+)
+from app.services.transaction_service import (
+    create_transaction,
+    get_month_summary,
+    list_transactions,
+)
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -18,6 +27,25 @@ def get_categories():
         "income": [CategoryOption(value=c, label=CATEGORY_LABELS[c]) for c in CATEGORIES_INCOME],
         "expense": [CategoryOption(value=c, label=CATEGORY_LABELS[c]) for c in CATEGORIES_EXPENSE],
     }
+
+
+@router.get("/summary", response_model=MonthSummaryResponse)
+def get_summary(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    year: int = Query(..., ge=2000, le=2100),
+    month: int = Query(..., ge=1, le=12),
+):
+    """Resumo do mês: entradas, saídas e saldo do mês."""
+    total_income, total_expense, count = get_month_summary(db, user.id, year, month)
+    return MonthSummaryResponse(
+        year=year,
+        month=month,
+        total_income=total_income,
+        total_expense=total_expense,
+        balance_month=total_income - total_expense,
+        transactions_count=count,
+    )
 
 
 @router.get("", response_model=list[TransactionResponse])

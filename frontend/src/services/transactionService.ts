@@ -1,5 +1,10 @@
 import { api } from './api';
-import type { CategoriesResponse, Transaction, TransactionCreatePayload } from './types';
+import type {
+  CategoriesResponse,
+  MonthSummary,
+  Transaction,
+  TransactionCreatePayload,
+} from './types';
 
 export const transactionService = {
   async getCategories(): Promise<CategoriesResponse> {
@@ -14,5 +19,11 @@ export const transactionService = {
 
   async createTransaction(data: TransactionCreatePayload): Promise<Transaction> {
     return api.post<Transaction>('/transactions', data);
+  },
+
+  async getMonthSummary(year: number, month: number): Promise<MonthSummary> {
+    return api.get<MonthSummary>('/transactions/summary', {
+      params: { year: String(year), month: String(month) },
+    });
   },
 };

@@ -1,8 +1,10 @@
 import type { FormEvent } from 'react';
-import type { CategoryOption, Transaction } from '../../services/types';
+import type { CategoryOption, MonthSummary, Transaction } from '../../services/types';
 
 export type HomeViewProps = {
   balance: number | string;
+  monthSummary: MonthSummary | null;
+  monthLabel: string;
   transactions: Transaction[];
   categoryLabels: Record<string, string>;
   incomeCategories: CategoryOption[];
@@ -13,10 +15,14 @@ export type HomeViewProps = {
   description: string;
   error: string;
   isModalOpen: boolean;
+  hasSalaryConfig: boolean;
   formatBalance: (value: number | string | undefined) => string;
   formatDate: (iso: string) => string;
   onOpenModal: () => void;
   onCloseModal: () => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  onRegisterSalaryClick: () => void;
   onTypeChange: (value: 'income' | 'expense') => void;
   onCategoryChange: (value: string) => void;
   onAmountChange: (value: string) => void;
@@ -32,6 +38,8 @@ const btnPrimary =
 export function HomeView(props: HomeViewProps): JSX.Element {
   const {
     balance,
+    monthSummary,
+    monthLabel,
     transactions,
     categoryLabels,
     type,
@@ -40,10 +48,14 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     description,
     error,
     isModalOpen,
+    hasSalaryConfig,
     formatBalance,
     formatDate,
     onOpenModal,
     onCloseModal,
+    onPrevMonth,
+    onNextMonth,
+    onRegisterSalaryClick,
     onTypeChange,
     onCategoryChange,
     onAmountChange,
@@ -63,6 +75,53 @@ export function HomeView(props: HomeViewProps): JSX.Element {
       </section>
 
       <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Resumo do mês</h3>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onPrevMonth}
+              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg border-0 cursor-pointer text-sm"
+              aria-label="Mês anterior"
+            >
+              ‹
+            </button>
+            <span className="text-sm font-medium text-slate-700 min-w-[120px] text-center">
+              {monthLabel}
+            </span>
+            <button
+              type="button"
+              onClick={onNextMonth}
+              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg border-0 cursor-pointer text-sm"
+              aria-label="Próximo mês"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-3 text-center">
+          <div>
+            <p className="text-xs text-slate-500 m-0 mb-0.5">Entradas</p>
+            <p className="text-green-600 font-semibold m-0">
+              R$ {formatBalance(monthSummary?.total_income ?? 0)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500 m-0 mb-0.5">Saídas</p>
+            <p className="text-red-600 font-semibold m-0">
+              R$ {formatBalance(monthSummary?.total_expense ?? 0)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500 m-0 mb-0.5">Saldo do mês</p>
+            <p className="text-slate-800 font-semibold m-0">
+              R$ {formatBalance(monthSummary?.balance_month ?? 0)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm space-y-2">
         <button
           type="button"
           onClick={onOpenModal}
@@ -70,6 +129,15 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         >
           Novo registro
         </button>
+        {hasSalaryConfig && (
+          <button
+            type="button"
+            onClick={onRegisterSalaryClick}
+            className="w-full inline-flex items-center justify-center py-3 px-5 text-[0.9375rem] font-medium rounded-lg border border-sky-500 text-sky-600 bg-transparent cursor-pointer hover:bg-sky-50 transition-colors"
+          >
+            Registrar salário deste mês
+          </button>
+        )}
       </section>
 
       {isModalOpen && (

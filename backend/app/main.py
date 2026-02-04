@@ -43,11 +43,29 @@ def _ensure_balance_column():
             logger.info("Coluna users.balance criada.")
 
 
+def _ensure_salary_columns():
+    """Adiciona colunas salary_amount e salary_day na tabela users se não existirem."""
+    with engine.connect() as conn:
+        for col, defn in [
+            ("salary_amount", "ALTER TABLE users ADD COLUMN salary_amount NUMERIC(14,2) NULL"),
+            ("salary_day", "ALTER TABLE users ADD COLUMN salary_day INTEGER NULL"),
+        ]:
+            r = conn.execute(text(
+                "SELECT 1 FROM information_schema.columns "
+                f"WHERE table_name = 'users' AND column_name = '{col}'"
+            ))
+            if r.fetchone() is None:
+                conn.execute(text(defn))
+                conn.commit()
+                logger.info("Coluna users.%s criada.", col)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
     Base.metadata.create_all(bind=engine)
     _ensure_balance_column()
+    _ensure_salary_columns()
     yield
 
 

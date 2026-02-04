@@ -48,6 +48,12 @@ def update_user(db: Session, user: User, data: UserUpdate) -> User:
                 detail="Email já cadastrado",
             )
         user.email = data.email
+    # Atualiza apenas os campos enviados (permite limpar com null)
+    sent = data.model_dump(exclude_unset=True)
+    if "salary_amount" in sent:
+        user.salary_amount = data.salary_amount
+    if "salary_day" in sent:
+        user.salary_day = data.salary_day
     db.commit()
     db.refresh(user)
     return user

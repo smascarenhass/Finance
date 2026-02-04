@@ -3,6 +3,8 @@ export type User = {
   name: string;
   email: string;
   balance?: number | string;
+  salary_amount?: number | string | null;
+  salary_day?: number | null;
 };
 
 export type BalanceResponse = {
@@ -40,4 +42,13 @@ export type TransactionCreatePayload = {
   category: string;
   amount: number;
   description?: string | null;
+};
+
+export type MonthSummary = {
+  year: number;
+  month: number;
+  total_income: number | string;
+  total_expense: number | string;
+  balance_month: number | string;
+  transactions_count: number;
 };

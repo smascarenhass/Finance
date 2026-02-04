@@ -3,12 +3,16 @@ import type { FormEvent } from 'react';
 export type ProfileViewProps = {
   name: string;
   email: string;
+  salaryAmount: string;
+  salaryDay: string;
   balanceFormatted: string;
   error: string;
   success: string;
   loading: boolean;
   onNameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
+  onSalaryAmountChange: (value: string) => void;
+  onSalaryDayChange: (value: string) => void;
   onSubmit: (e: FormEvent) => void;
 };
 
@@ -21,12 +25,16 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
   const {
     name,
     email,
+    salaryAmount,
+    salaryDay,
     balanceFormatted,
     error,
     success,
     loading,
     onNameChange,
     onEmailChange,
+    onSalaryAmountChange,
+    onSalaryDayChange,
     onSubmit,
   } = props;
 
@@ -76,6 +84,37 @@ export function ProfileView(props: ProfileViewProps): JSX.Element {
               autoComplete="email"
               placeholder="seu@email.com"
             />
+          </div>
+          <div className={fieldClasses}>
+            <label className={labelClasses} htmlFor="profile-salary">
+              Salário mensal (entrada fixa)
+            </label>
+            <input
+              id="profile-salary"
+              type="text"
+              inputMode="decimal"
+              className={inputClasses}
+              placeholder="0,00"
+              value={salaryAmount}
+              onChange={(e) => onSalaryAmountChange(e.target.value)}
+            />
+            <p className="text-xs text-slate-500 mt-1">Valor que entra todo mês. Use para registrar no botão &quot;Registrar salário&quot; na página inicial.</p>
+          </div>
+          <div className={fieldClasses}>
+            <label className={labelClasses} htmlFor="profile-salary-day">
+              Dia do pagamento (1–31)
+            </label>
+            <input
+              id="profile-salary-day"
+              type="number"
+              min={1}
+              max={31}
+              className={inputClasses}
+              placeholder="Ex: 5"
+              value={salaryDay}
+              onChange={(e) => onSalaryDayChange(e.target.value)}
+            />
+            <p className="text-xs text-slate-500 mt-1">Dia do mês em que o salário cai na conta.</p>
           </div>
           <div className="mb-6">
             <span className={labelClasses}>Saldo</span>

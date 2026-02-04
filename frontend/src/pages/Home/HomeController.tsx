@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
 import { balanceService, transactionService } from '../../services';
-import type { CategoriesResponse, CategoryOption } from '../../services/types';
+import type { CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
 import { HomeView } from './HomeView';
+
+const MONTH_NAMES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
 
 function formatBalance(value: number | string | undefined): string {
   if (value === undefined || value === null) return '0,00';
@@ -28,9 +33,13 @@ function buildCategoryLabels(cats: CategoriesResponse): Record<string, string> {
 
 export function HomeController(): JSX.Element {
   const { user } = useAuth();
+  const now = new Date();
   const [balance, setBalance] = useState<number | string>(user?.balance ?? 0);
   const [transactions, setTransactions] = useState<Awaited<ReturnType<typeof transactionService.getTransactions>>>([]);
   const [categories, setCategories] = useState<CategoriesResponse | null>(null);
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
+  const [monthSummary, setMonthSummary] = useState<MonthSummary | null>(null);
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -65,6 +74,15 @@ export function HomeController(): JSX.Element {
     }
   }, []);
 
+  const loadMonthSummary = useCallback(async () => {
+    try {
+      const summary = await transactionService.getMonthSummary(selectedYear, selectedMonth);
+      setMonthSummary(summary);
+    } catch {
+      setMonthSummary(null);
+    }
+  }, [selectedYear, selectedMonth]);
+
   useEffect(() => {
     loadBalance();
   }, [loadBalance]);
@@ -74,6 +92,9 @@ export function HomeController(): JSX.Element {
   useEffect(() => {
     loadCategories();
   }, [loadCategories]);
+  useEffect(() => {
+    loadMonthSummary();
+  }, [loadMonthSummary]);
 
   useEffect(() => {
     setCategory('');
@@ -103,6 +124,7 @@ export function HomeController(): JSX.Element {
       setIsModalOpen(false);
       await loadBalance();
       await loadTransactions();
+      await loadMonthSummary();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar.');
     }
@@ -112,9 +134,53 @@ export function HomeController(): JSX.Element {
   const expenseCategories: CategoryOption[] = categories?.expense ?? [];
   const categoryLabels = categories ? buildCategoryLabels(categories) : {};
 
+  const monthLabel = `${MONTH_NAMES[selectedMonth - 1]} ${selectedYear}`;
+
+  function handlePrevMonth() {
+    if (selectedMonth === 1) {
+      setSelectedYear((y) => y - 1);
+      setSelectedMonth(12);
+    } else {
+      setSelectedMonth((m) => m - 1);
+    }
+  }
+
+  function handleNextMonth() {
+    const isCurrentMonth = selectedYear === now.getFullYear() && selectedMonth === now.getMonth() + 1;
+    if (isCurrentMonth) return;
+    if (selectedMonth === 12) {
+      setSelectedYear((y) => y + 1);
+      setSelectedMonth(1);
+    } else {
+      setSelectedMonth((m) => m + 1);
+    }
+  }
+
+  function handleRegisterSalaryClick() {
+    const sal = user?.salary_amount;
+    const amountStr =
+      sal != null && sal !== ''
+        ? (typeof sal === 'number' ? sal : parseFloat(String(sal)))
+            .toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '';
+    setType('income');
+    setCategory('salary');
+    setAmount(amountStr);
+    setDescription('');
+    setError('');
+    setIsModalOpen(true);
+  }
+
+  const hasSalaryConfig =
+    user?.salary_amount != null &&
+    user.salary_amount !== '' &&
+    (typeof user.salary_amount === 'number' ? user.salary_amount > 0 : parseFloat(String(user.salary_amount)) > 0);
+
   return (
     <HomeView
       balance={balance}
+      monthSummary={monthSummary}
+      monthLabel={monthLabel}
       transactions={transactions}
       categoryLabels={categoryLabels}
       incomeCategories={incomeCategories}
@@ -125,6 +191,7 @@ export function HomeController(): JSX.Element {
       description={description}
       error={error}
       isModalOpen={isModalOpen}
+      hasSalaryConfig={hasSalaryConfig}
       formatBalance={formatBalance}
       formatDate={formatDate}
       onOpenModal={() => setIsModalOpen(true)}
@@ -132,6 +199,9 @@ export function HomeController(): JSX.Element {
         setIsModalOpen(false);
         setError('');
       }}
+      onPrevMonth={handlePrevMonth}
+      onNextMonth={handleNextMonth}
+      onRegisterSalaryClick={handleRegisterSalaryClick}
       onTypeChange={setType}
       onCategoryChange={setCategory}
       onAmountChange={setAmount}

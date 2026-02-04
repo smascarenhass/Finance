@@ -11,4 +11,5 @@ export type {
   CategoryOption,
   CategoriesResponse,
   TransactionCreatePayload,
+  MonthSummary,
 } from './types';

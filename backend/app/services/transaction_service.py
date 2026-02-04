@@ -1,6 +1,8 @@
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
 from app.models.transaction import Transaction
@@ -44,3 +46,30 @@ def list_transactions(db: Session, user_id: int, limit: int = 100, offset: int =
         .offset(offset)
         .all()
     )
+
+
+def _month_bounds(year: int, month: int) -> tuple[datetime, datetime]:
+    start = datetime(year, month, 1, tzinfo=timezone.utc)
+    if month == 12:
+        end = datetime(year + 1, 1, 1, tzinfo=timezone.utc)
+    else:
+        end = datetime(year, month + 1, 1, tzinfo=timezone.utc)
+    return start, end
+
+
+def get_month_summary(
+    db: Session, user_id: int, year: int, month: int
+) -> tuple[Decimal, Decimal, int]:
+    """Retorna (total_income, total_expense, count) do mês."""
+    start, end = _month_bounds(year, month)
+    q = db.query(Transaction).filter(
+        and_(
+            Transaction.user_id == user_id,
+            Transaction.created_at >= start,
+            Transaction.created_at < end,
+        )
+    )
+    transactions = q.all()
+    total_income = sum(t.amount for t in transactions if t.type == "income")
+    total_expense = sum(t.amount for t in transactions if t.type == "expense")
+    return (total_income, total_expense, len(transactions))

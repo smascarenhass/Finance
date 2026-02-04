@@ -43,3 +43,12 @@ class TransactionResponse(BaseModel):
 class CategoryOption(BaseModel):
     value: str
     label: str
+
+
+class MonthSummaryResponse(BaseModel):
+    year: int
+    month: int
+    total_income: Decimal
+    total_expense: Decimal
+    balance_month: Decimal  # entradas - saídas do mês
+    transactions_count: int

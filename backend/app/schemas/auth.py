@@ -24,6 +24,8 @@ class UserResponse(BaseModel):
     name: str
     email: str
     balance: Decimal = Decimal("0")
+    salary_amount: Decimal | None = None
+    salary_day: int | None = None
 
     class Config:
         from_attributes = True
@@ -32,3 +34,5 @@ class UserResponse(BaseModel):
 class UserUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
+    salary_amount: Decimal | None = None
+    salary_day: int | None = Field(None, ge=1, le=31)
