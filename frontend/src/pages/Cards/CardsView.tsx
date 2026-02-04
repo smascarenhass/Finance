@@ -2,21 +2,53 @@ import { useRef, type FormEvent } from 'react';
 import { Modal } from '../../components';
 import type { Card } from '../../services/types';
 
-/** Extrai dia (1-31) de string digitada: "5", "05", "15/01", "15/" etc. */
-function parseDayFromFormatted(value: string): string {
+/** Normaliza digitação para DD/MM: só dígitos e uma barra, no máximo 5 caracteres. */
+function normalizeDDMM(value: string): string {
   const hasSlash = value.includes('/');
-  const dayPart = hasSlash ? value.split('/')[0].replace(/\D/g, '') : value.replace(/\D/g, '');
-  if (dayPart.length === 0) return '';
-  const day = Math.min(31, Math.max(1, parseInt(dayPart.slice(0, 2), 10) || 1));
+  const parts = value.split('/');
+  const a = (parts[0] ?? '').replace(/\D/g, '').slice(0, 2);
+  const b = (parts[1] ?? '').replace(/\D/g, '').slice(0, 2);
+  if (b.length > 0) return a + (a.length ? '/' : '') + b;
+  if (hasSlash && a.length > 0) return a + '/';
+  return a;
+}
+
+/** Extrai dia (1-31) de "27", "27/03", "27/01" etc. (para enviar ao backend). */
+function parseDayFromFormatted(value: string): string {
+  const dayPart = value.includes('/') ? value.split('/')[0] : value;
+  const digits = dayPart.replace(/\D/g, '').slice(0, 2);
+  if (digits.length === 0) return '';
+  const day = Math.min(31, Math.max(1, parseInt(digits, 10) || 1));
   return String(day);
 }
 
-/** Valor para exibição: 1-9 só o dígito (para poder digitar "15"); 10-31 como "DD/01". */
+/** Valor para exibição: se já tem barra (ex.: 27/03) mostra como está; senão só dia ou DD/01. */
 function formatDayForDisplay(day: string): string {
   if (!day) return '';
+  if (day.includes('/')) return day;
   const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
   if (d >= 1 && d <= 9) return String(d);
   return `${String(d).padStart(2, '0')}/01`;
+}
+
+/** Extrai o dia (1-31) de uma data no formato YYYY-MM-DD, sem usar Date (evita fuso). */
+function dayFromDateString(isoDate: string): string {
+  const part = isoDate.trim().split('-')[2];
+  if (!part) return '';
+  const day = parseInt(part, 10);
+  if (!Number.isInteger(day) || day < 1 || day > 31) return '';
+  return String(day);
+}
+
+/** Monta YYYY-MM-DD com ano/mês atuais e o dia informado (para o calendário abrir na data atual). */
+function dateValueForPicker(day: string): string {
+  if (!day) return '';
+  const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(d).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
 }
 
 export type CardsViewProps = {
@@ -195,7 +227,7 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                   className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
                   placeholder="dd/mm"
                   value={formatDayForDisplay(formDueDay)}
-                  onChange={(e) => onFormDueDayChange(parseDayFromFormatted(e.target.value))}
+                  onChange={(e) => onFormDueDayChange(normalizeDDMM(e.target.value))}
                   required
                 />
                 <input
@@ -203,15 +235,22 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                   type="date"
                   aria-hidden
                   className="sr-only"
-                  value={formDueDay ? `2000-01-${String(formDueDay).padStart(2, '0')}` : ''}
+                  tabIndex={-1}
+                  value={dateValueForPicker(formDueDay)}
                   onChange={(e) => {
-                    const v = e.target.value;
-                    if (v) onFormDueDayChange(String(new Date(v + 'T12:00:00').getDate()));
+                    const day = dayFromDateString(e.target.value);
+                    if (day) onFormDueDayChange(day);
                   }}
                 />
                 <button
                   type="button"
-                  onClick={() => dueDateInputRef.current?.showPicker?.()}
+                  onClick={() => {
+                    const el = dueDateInputRef.current;
+                    if (el) {
+                      if (typeof el.showPicker === 'function') el.showPicker();
+                      else el.click();
+                    }
+                  }}
                   className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
                   aria-label="Abrir calendário"
                 >
@@ -228,7 +267,7 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                   className="flex-1 min-w-0 px-3.5 py-2.5 text-base border-0 bg-transparent text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-0"
                   placeholder="dd/mm"
                   value={formatDayForDisplay(formClosingDay)}
-                  onChange={(e) => onFormClosingDayChange(parseDayFromFormatted(e.target.value))}
+                  onChange={(e) => onFormClosingDayChange(normalizeDDMM(e.target.value))}
                   required
                 />
                 <input
@@ -236,15 +275,22 @@ export function CardsView(props: CardsViewProps): JSX.Element {
                   type="date"
                   aria-hidden
                   className="sr-only"
-                  value={formClosingDay ? `2000-01-${String(formClosingDay).padStart(2, '0')}` : ''}
+                  tabIndex={-1}
+                  value={dateValueForPicker(formClosingDay)}
                   onChange={(e) => {
-                    const v = e.target.value;
-                    if (v) onFormClosingDayChange(String(new Date(v + 'T12:00:00').getDate()));
+                    const day = dayFromDateString(e.target.value);
+                    if (day) onFormClosingDayChange(day);
                   }}
                 />
                 <button
                   type="button"
-                  onClick={() => closingDateInputRef.current?.showPicker?.()}
+                  onClick={() => {
+                    const el = closingDateInputRef.current;
+                    if (el) {
+                      if (typeof el.showPicker === 'function') el.showPicker();
+                      else el.click();
+                    }
+                  }}
                   className="flex items-center justify-center w-12 shrink-0 text-slate-500 hover:bg-slate-100 border-l border-slate-200"
                   aria-label="Abrir calendário"
                 >

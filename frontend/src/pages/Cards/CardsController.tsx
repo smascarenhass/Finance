@@ -63,7 +63,8 @@ export function CardsController(): JSX.Element {
   }
 
   function parseDay(val: string): number {
-    const n = parseInt(val, 10);
+    const dayPart = val.includes('/') ? val.split('/')[0] : val;
+    const n = parseInt(dayPart.replace(/\D/g, ''), 10);
     if (!Number.isInteger(n) || n < 1 || n > 31) return 1;
     return n;
   }

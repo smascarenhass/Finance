@@ -18,9 +18,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
   const [loading, setLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    const me = await authService.getMe();
-    setUser(me);
-    setLoading(false);
+    try {
+      const me = await authService.getMe();
+      setUser(me);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {

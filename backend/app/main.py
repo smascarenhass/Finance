@@ -3,28 +3,37 @@ from contextlib import asynccontextmanager
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.config import settings
 from app.database import Base, engine
 from app.routers import auth, balance, banks, cards, transactions
 
 logger = logging.getLogger("finance")
 
 
-class CorsReflectOriginMiddleware(BaseHTTPMiddleware):
-    """Garante CORS em todas as respostas (incl. 500) refletindo o Origin do request."""
+# CORS liberado para qualquer origem (evitar bloqueio no browser).
+def _cors_headers_for_request(request: Request) -> dict:
+    origin = request.headers.get("origin") or "*"
+    return {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "*",
+        "Access-Control-Allow-Headers": "*",
+        "Access-Control-Expose-Headers": "*",
+        "Access-Control-Max-Age": "86400",
+    }
+
+
+class CorsAllowAllMiddleware(BaseHTTPMiddleware):
+    """Libera CORS para qualquer origem. Responde OPTIONS (preflight) na hora."""
 
     async def dispatch(self, request: Request, call_next):
+        if request.method == "OPTIONS":
+            return JSONResponse(content={}, status_code=200, headers=_cors_headers_for_request(request))
         response = await call_next(request)
-        origin = request.headers.get("origin")
-        if origin:
-            response.headers["Access-Control-Allow-Origin"] = origin
-            response.headers["Access-Control-Allow-Credentials"] = "true"
-            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        for key, value in _cors_headers_for_request(request).items():
+            response.headers[key] = value
         return response
 
 
@@ -124,30 +133,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Finance API", lifespan=lifespan)
 
-# CORS: lista de origens ou "*". Middleware abaixo reflete Origin em toda resposta.
-origins = settings.cors_origins_list
-app.add_middleware(CorsReflectOriginMiddleware)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=(origins != ["*"]),
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["*"],
-)
+# CORS liberado geral (qualquer origem).
+app.add_middleware(CorsAllowAllMiddleware)
 
 
 def _cors_headers(request: Request) -> dict:
-    """Headers CORS para incluir em respostas (incl. 500) e evitar erro no browser."""
-    origin = request.headers.get("origin")
-    if not origin:
-        return {}
-    return {
-        "Access-Control-Allow-Origin": origin,
-        "Access-Control-Allow-Credentials": "true",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    }
+    """Headers CORS em respostas de erro (ex.: 500)."""
+    return _cors_headers_for_request(request)
 
 
 @app.exception_handler(Exception)
