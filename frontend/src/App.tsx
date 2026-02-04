@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
-import AppLayout from './AppLayout';
+import { AppLayout } from './AppLayout';
 import ProtectedRoute from './ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
