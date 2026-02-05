@@ -251,6 +251,18 @@ export function HomeController(): JSX.Element {
 
   const balanceNum = typeof balance === 'string' ? parseFloat(String(balance)) : Number(balance);
   const saldoAtual = Number.isFinite(balanceNum) ? balanceNum : 0;
+
+  // Disponível no mês: saldo das contas + limite disponível de cada cartão (limite − fatura)
+  const totalDisponivelMes =
+    cards.length > 0
+      ? cards.reduce((acc, c) => {
+          const limit = typeof c.limit === 'string' ? parseFloat(c.limit) : c.limit;
+          const invoice = typeof c.invoice_amount === 'string' ? parseFloat(c.invoice_amount) : c.invoice_amount;
+          const available = (Number.isFinite(limit) ? limit : 0) - (Number.isFinite(invoice) ? invoice : 0);
+          return acc + available;
+        }, saldoAtual)
+      : null;
+
   const monthlySurplus = (salaryAmount ?? 0) - totalCardsInvoice - totalFixedExpenses;
   const PROJECTION_MONTHS = [1, 3, 6, 12];
   const projectionData = PROJECTION_MONTHS.map((month) => ({
@@ -317,6 +329,7 @@ export function HomeController(): JSX.Element {
       onRefreshFixedExpenses={loadFixedExpenses}
       monthlySurplus={monthlySurplus}
       projectionData={projectionData}
+      totalDisponivelMes={totalDisponivelMes}
     />
   );
 }

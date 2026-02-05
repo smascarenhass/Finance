@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { TransactionsList } from '../../components';
-import type { Bank, CategoryOption, FixedExpense, MonthSummary, Transaction } from '../../services/types';
+import type { Bank, Card, CategoryOption, FixedExpense, MonthSummary, Transaction } from '../../services/types';
 
 export type HomeViewProps = {
   balance: number | string;
   banks: Bank[];
-  cards: { id: number; name: string }[];
+  cards: Card[];
   cardId: number | '';
   onCardChange: (value: number | '') => void;
   salaryAmount: number | null;
@@ -42,6 +42,8 @@ export type HomeViewProps = {
   onRefreshFixedExpenses?: () => void;
   monthlySurplus: number;
   projectionData: { month: number; balance: number }[];
+  /** Total disponível no mês: saldo das contas + limite disponível dos cartões. null se não houver cartões. */
+  totalDisponivelMes: number | null;
 };
 
 const inputClasses =
@@ -88,6 +90,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onRefreshFixedExpenses,
     monthlySurplus,
     projectionData,
+    totalDisponivelMes,
   } = props;
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
@@ -102,6 +105,33 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         <section className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm min-w-0">
           <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
           <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
+          {(banks.length > 0 || cards.length > 0) && (
+            <div className="text-sm text-slate-400 mt-3 space-y-1">
+              {totalDisponivelMes != null && (
+                <p className="m-0 font-medium">
+                  Disponível no mês (contas + limite dos cartões): R$ {formatBalance(totalDisponivelMes)}
+                </p>
+              )}
+              {banks.length > 0 && (
+                <p className="m-0">
+                  Contas: {banks.map((b) => {
+                    const val = typeof b.balance === 'string' ? parseFloat(b.balance) : b.balance;
+                    return `${b.name} R$ ${formatBalance(Number.isFinite(val) ? val : 0)}`;
+                  }).join('; ')}
+                </p>
+              )}
+              {cards.length > 0 && (
+                <p className="m-0">
+                  Limites dos cartões: {cards.map((c) => {
+                    const limit = typeof c.limit === 'string' ? parseFloat(c.limit) : c.limit;
+                    const inv = typeof c.invoice_amount === 'string' ? parseFloat(c.invoice_amount) : c.invoice_amount;
+                    const disp = (Number.isFinite(limit) ? limit : 0) - (Number.isFinite(inv) ? inv : 0);
+                    return `${c.name} R$ ${formatBalance(limit)} (disponível R$ ${formatBalance(disp)})`;
+                  }).join('; ')}
+                </p>
+              )}
+            </div>
+          )}
         </section>
 
         {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
