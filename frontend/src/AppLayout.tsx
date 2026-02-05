@@ -79,6 +79,18 @@ export function AppLayout(): JSX.Element {
     }
   }
 
+  async function handleApplyPlanning(notificationId: number) {
+    setNotificationsError('');
+    try {
+      await notificationsService.applyPlanning(notificationId);
+      setNotifications((prev) => prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n)));
+      loadUnreadCount();
+      window.dispatchEvent(new CustomEvent('notifications-updated'));
+    } catch (e) {
+      setNotificationsError(e instanceof Error ? e.message : 'Erro ao adicionar ao planejamento.');
+    }
+  }
+
   function handleLogout() {
     logout();
     navigate('/login');
@@ -258,6 +270,7 @@ export function AppLayout(): JSX.Element {
                 error={notificationsError}
                 formatDate={formatNotificationDate}
                 onMarkRead={handleMarkNotificationRead}
+                onApplyPlanning={handleApplyPlanning}
                 embedded
               />
             </div>

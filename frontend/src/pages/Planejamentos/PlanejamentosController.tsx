@@ -108,8 +108,13 @@ export function PlanejamentosController(): JSX.Element {
   }, [loadBanks]);
   useEffect(() => {
     let mounted = true;
-    loadPlannings().then((list) => {
-      if (mounted && list.length > 0) loadDepositsForPlannings(list.map((p) => p.id));
+    loadPlannings().then(async (list) => {
+      if (mounted && list.length > 0) {
+        await loadDepositsForPlannings(list.map((p) => p.id));
+        planningsService.checkReminders().then(() => {
+          window.dispatchEvent(new CustomEvent('notifications-updated'));
+        });
+      }
     });
     return () => { mounted = false; };
   }, [loadPlannings, loadDepositsForPlannings]);
@@ -255,6 +260,21 @@ export function PlanejamentosController(): JSX.Element {
     }
   }
 
+  async function handleNotifyToggle(planningId: number, enabled: boolean) {
+    setError('');
+    setSuccess('');
+    try {
+      await planningsService.update(planningId, { notify_when_has_amount: enabled });
+      setPlannings((prev) => prev.map((p) => (p.id === planningId ? { ...p, notify_when_has_amount: enabled } : p)));
+      if (enabled) {
+        await planningsService.checkReminders();
+        window.dispatchEvent(new CustomEvent('notifications-updated'));
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao ativar notificação.');
+    }
+  }
+
   return (
     <PlanejamentosView
       plannings={plannings}
@@ -290,6 +310,7 @@ export function PlanejamentosController(): JSX.Element {
       onCloseDepositModal={closeDepositModal}
       onDepositSubmit={handleDepositSubmit}
       onRemoveDeposit={handleRemoveDeposit}
+      onNotifyToggle={handleNotifyToggle}
     />
   );
 }

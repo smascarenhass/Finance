@@ -123,6 +123,7 @@ export type Planning = {
   name: string;
   target_amount: number | string;
   months_goal: number | null;
+  notify_when_has_amount?: boolean;
 };
 
 export type PlanningCreatePayload = {
@@ -135,6 +136,7 @@ export type PlanningUpdatePayload = {
   name?: string;
   target_amount?: number;
   months_goal?: number | null;
+  notify_when_has_amount?: boolean;
 };
 
 export type PlanningDeposit = {
@@ -151,6 +153,13 @@ export type PlanningDepositCreatePayload = {
   bank_id: number;
 };
 
+export type PlanningReminderPayload = {
+  planning_id: number;
+  planning_name: string;
+  missing_amount: number;
+  suggested_deposits: { bank_id: number; bank_name: string; amount: number }[];
+};
+
 export type Notification = {
   id: number;
   user_id: number;
@@ -158,6 +167,8 @@ export type Notification = {
   message: string | null;
   read: boolean;
   created_at: string;
+  notification_type?: string | null;
+  payload?: PlanningReminderPayload | Record<string, unknown> | null;
 };
 
 /** Admin: enviar notificação por user_id ou email (conta) */

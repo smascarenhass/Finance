@@ -36,6 +36,7 @@ export type PlanejamentosViewProps = {
   onCloseDepositModal: () => void;
   onDepositSubmit: (e: FormEvent) => void;
   onRemoveDeposit: (planningId: number, depositId: number) => void;
+  onNotifyToggle: (planningId: number, enabled: boolean) => void;
 };
 
 const inputClasses =
@@ -61,6 +62,7 @@ function PlanningCard({
   onDelete,
   onAddReserve,
   onRemoveDeposit,
+  onNotifyToggle,
 }: {
   planning: Planning;
   deposits: PlanningDeposit[];
@@ -72,6 +74,7 @@ function PlanningCard({
   onDelete: () => void;
   onAddReserve: () => void;
   onRemoveDeposit: (depositId: number) => void;
+  onNotifyToggle: (enabled: boolean) => void;
 }): JSX.Element {
   const target = typeof planning.target_amount === 'string' ? parseFloat(planning.target_amount) : planning.target_amount;
   const targetNum = Number.isFinite(target) ? target : 0;
@@ -135,7 +138,7 @@ function PlanningCard({
         </div>
       )}
 
-      <div className="mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <button
           type="button"
           onClick={onAddReserve}
@@ -143,6 +146,15 @@ function PlanningCard({
         >
           Alocar valor à reserva
         </button>
+        <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={!!planning.notify_when_has_amount}
+            onChange={(e) => onNotifyToggle(e.target.checked)}
+            className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+          />
+          Notificar quando tiver valor em conta
+        </label>
       </div>
 
       {reached ? (
@@ -210,6 +222,7 @@ export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
     onCloseDepositModal,
     onDepositSubmit,
     onRemoveDeposit,
+    onNotifyToggle,
   } = props;
 
   return (
@@ -257,6 +270,7 @@ export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
                 onDelete={() => onDelete(p.id)}
                 onAddReserve={() => onOpenDeposit(p.id)}
                 onRemoveDeposit={(depositId) => onRemoveDeposit(p.id, depositId)}
+                onNotifyToggle={(enabled) => onNotifyToggle(p.id, enabled)}
               />
             </li>
           ))}

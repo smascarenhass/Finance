@@ -162,6 +162,38 @@ def _ensure_transaction_title():
             logger.info("Coluna transactions.title criada.")
 
 
+def _ensure_planning_notify():
+    """Adiciona notify_when_has_amount em plannings se não existir."""
+    with engine.connect() as conn:
+        r = conn.execute(text(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_name = 'plannings' AND column_name = 'notify_when_has_amount'"
+        ))
+        if r.fetchone() is None:
+            conn.execute(text(
+                "ALTER TABLE plannings ADD COLUMN notify_when_has_amount BOOLEAN NOT NULL DEFAULT false"
+            ))
+            conn.commit()
+            logger.info("Coluna plannings.notify_when_has_amount criada.")
+
+
+def _ensure_notification_type_payload():
+    """Adiciona notification_type e payload em notifications se não existirem."""
+    with engine.connect() as conn:
+        for col, defn in [
+            ("notification_type", "ALTER TABLE notifications ADD COLUMN notification_type VARCHAR(50) NULL"),
+            ("payload", "ALTER TABLE notifications ADD COLUMN payload TEXT NULL"),
+        ]:
+            r = conn.execute(text(
+                "SELECT 1 FROM information_schema.columns "
+                f"WHERE table_name = 'notifications' AND column_name = '{col}'"
+            ))
+            if r.fetchone() is None:
+                conn.execute(text(defn))
+                conn.commit()
+                logger.info("Coluna notifications.%s criada.", col)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import app.models  # noqa: F401 - registra modelos
@@ -173,6 +205,8 @@ async def lifespan(app: FastAPI):
     _ensure_transaction_card_id()
     _ensure_transaction_add_to_invoice()
     _ensure_transaction_title()
+    _ensure_planning_notify()
+    _ensure_notification_type_payload()
     yield
 
 

@@ -13,6 +13,7 @@ class PlanningUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
     target_amount: Decimal | None = Field(None, gt=0)
     months_goal: int | None = Field(None, ge=1, le=600)
+    notify_when_has_amount: bool | None = None
 
 
 class PlanningResponse(BaseModel):
@@ -20,6 +21,7 @@ class PlanningResponse(BaseModel):
     name: str
     target_amount: Decimal
     months_goal: int | None
+    notify_when_has_amount: bool
 
     class Config:
         from_attributes = True

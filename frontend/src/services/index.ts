@@ -32,4 +32,5 @@ export type {
   PlanningDeposit,
   PlanningDepositCreatePayload,
   Notification,
+  PlanningReminderPayload,
 } from './types';

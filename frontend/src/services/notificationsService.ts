@@ -11,4 +11,9 @@ export const notificationsService = {
   async markRead(id: number): Promise<Notification> {
     return api.patch<Notification>(`/notifications/${id}/read`, { read: true });
   },
+
+  /** Aplica os depósitos sugeridos ao planejamento (lembrete) e marca como lida. */
+  async applyPlanning(notificationId: number): Promise<Notification> {
+    return api.post<Notification>(`/notifications/${notificationId}/apply-planning`);
+  },
 };

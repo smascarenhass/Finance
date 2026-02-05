@@ -12,6 +12,7 @@ from app.services.planning_deposit_service import (
     delete_deposit,
     list_deposits_by_planning,
 )
+from app.services.notification_service import check_planning_reminders
 from app.services.planning_service import (
     create_planning,
     delete_planning,
@@ -20,6 +21,16 @@ from app.services.planning_service import (
 )
 
 router = APIRouter(prefix="/plannings", tags=["plannings"])
+
+
+@router.post("/check-reminders")
+def run_check_planning_reminders(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Verifica se o usuário tem valor em conta para algum planejamento com notificação ativa e cria notificações."""
+    created = check_planning_reminders(db, user.id)
+    return {"created": len(created)}
 
 
 @router.get("", response_model=list[PlanningResponse])

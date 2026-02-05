@@ -24,6 +24,11 @@ export const planningsService = {
     return api.delete(`/plannings/${id}`);
   },
 
+  /** Verifica se há valor em conta para planejamentos com notificação ativa e cria notificações. */
+  async checkReminders(): Promise<{ created: number }> {
+    return api.post<{ created: number }>('/plannings/check-reminders');
+  },
+
   async getDeposits(planningId: number): Promise<PlanningDeposit[]> {
     return api.get<PlanningDeposit[]>(`/plannings/${planningId}/deposits`);
   },

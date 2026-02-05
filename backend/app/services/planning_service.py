@@ -36,6 +36,8 @@ def update_planning(db: Session, planning_id: int, user_id: int, data: PlanningU
         planning.target_amount = data.target_amount
     if data.months_goal is not None:
         planning.months_goal = data.months_goal
+    if data.notify_when_has_amount is not None:
+        planning.notify_when_has_amount = data.notify_when_has_amount
     db.commit()
     db.refresh(planning)
     return planning
