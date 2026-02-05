@@ -6,6 +6,7 @@ export type NotificationsViewProps = {
   error: string;
   formatDate: (iso: string) => string;
   onMarkRead: (id: number) => void;
+  onDelete: (id: number) => void;
   /** Se true, não mostra título nem descrição (para uso dentro de modal). */
   embedded?: boolean;
   /** Para lembretes de planejamento: aplicar depósitos ao planejamento. */
@@ -27,7 +28,7 @@ function isPlanningReminderPayload(p: unknown): p is PlanningReminderPayload {
 }
 
 export function NotificationsView(props: NotificationsViewProps): JSX.Element {
-  const { notifications, loading, error, formatDate, onMarkRead, embedded, onApplyPlanning } = props;
+  const { notifications, loading, error, formatDate, onMarkRead, onDelete, embedded, onApplyPlanning } = props;
 
   return (
     <div className="max-w-[520px] lg:max-w-2xl w-full">
@@ -70,7 +71,19 @@ export function NotificationsView(props: NotificationsViewProps): JSX.Element {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-slate-800 m-0">{n.title}</p>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-medium text-slate-800 m-0 flex-1">{n.title}</p>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(n.id)}
+                          className="shrink-0 p-1.5 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 border-0 cursor-pointer"
+                          aria-label="Apagar notificação"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
                       {n.message && (
                         <p className="text-slate-600 text-sm mt-1 m-0 whitespace-pre-wrap">{n.message}</p>
                       )}

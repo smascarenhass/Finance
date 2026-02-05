@@ -16,4 +16,8 @@ export const notificationsService = {
   async applyPlanning(notificationId: number): Promise<Notification> {
     return api.post<Notification>(`/notifications/${notificationId}/apply-planning`);
   },
+
+  async delete(id: number): Promise<void> {
+    return api.delete(`/notifications/${id}`);
+  },
 };

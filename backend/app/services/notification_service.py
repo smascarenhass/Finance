@@ -38,6 +38,14 @@ def mark_read(db: Session, notification_id: int, user_id: int, read: bool = True
     return notification
 
 
+def delete_notification(db: Session, notification_id: int, user_id: int) -> None:
+    notification = get_by_id(db, notification_id, user_id)
+    if not notification:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notificação não encontrada")
+    db.delete(notification)
+    db.commit()
+
+
 def send_to_user(db: Session, data: NotificationSend) -> Notification:
     """Cria notificação para um usuário identificado por user_id ou email (conta). user_id tem prioridade."""
     if data.user_id is None and not (data.email and data.email.strip()):

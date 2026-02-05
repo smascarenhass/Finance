@@ -7,6 +7,7 @@ from app.models.user import User
 from app.schemas.notification import NotificationMarkRead, NotificationResponse
 from app.services.notification_service import (
     apply_planning_from_notification,
+    delete_notification as svc_delete_notification,
     list_by_user,
     mark_read as svc_mark_read,
 )
@@ -41,3 +42,13 @@ def apply_planning_notification(
 ):
     """Aplica os depósitos sugeridos ao planejamento e marca a notificação como lida."""
     return apply_planning_from_notification(db, notification_id, user.id)
+
+
+@router.delete("/{notification_id}", status_code=204)
+def delete_notification(
+    notification_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Apaga a notificação."""
+    svc_delete_notification(db, notification_id, user.id)

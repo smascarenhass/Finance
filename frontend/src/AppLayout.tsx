@@ -71,7 +71,7 @@ export function AppLayout(): JSX.Element {
     setNotificationsError('');
     try {
       await notificationsService.markRead(id);
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
       loadUnreadCount();
       window.dispatchEvent(new CustomEvent('notifications-updated'));
     } catch (e) {
@@ -83,11 +83,23 @@ export function AppLayout(): JSX.Element {
     setNotificationsError('');
     try {
       await notificationsService.applyPlanning(notificationId);
-      setNotifications((prev) => prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n)));
+      setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
       loadUnreadCount();
       window.dispatchEvent(new CustomEvent('notifications-updated'));
     } catch (e) {
       setNotificationsError(e instanceof Error ? e.message : 'Erro ao adicionar ao planejamento.');
+    }
+  }
+
+  async function handleDeleteNotification(id: number) {
+    setNotificationsError('');
+    try {
+      await notificationsService.delete(id);
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      loadUnreadCount();
+      window.dispatchEvent(new CustomEvent('notifications-updated'));
+    } catch (e) {
+      setNotificationsError(e instanceof Error ? e.message : 'Erro ao apagar.');
     }
   }
 
@@ -270,6 +282,7 @@ export function AppLayout(): JSX.Element {
                 error={notificationsError}
                 formatDate={formatNotificationDate}
                 onMarkRead={handleMarkNotificationRead}
+                onDelete={handleDeleteNotification}
                 onApplyPlanning={handleApplyPlanning}
                 embedded
               />
