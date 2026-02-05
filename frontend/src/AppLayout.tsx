@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import { notificationsService } from './services';
 
 const navLinkBase =
   'flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 font-medium transition-colors no-underline';
@@ -12,6 +13,27 @@ export function AppLayout(): JSX.Element {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadUnreadCount = useCallback(async () => {
+    if (!user) return;
+    try {
+      const list = await notificationsService.list(true);
+      setUnreadCount(list.length);
+    } catch {
+      setUnreadCount(0);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadUnreadCount();
+  }, [loadUnreadCount]);
+
+  useEffect(() => {
+    const handler = () => loadUnreadCount();
+    window.addEventListener('notifications-updated', handler);
+    return () => window.removeEventListener('notifications-updated', handler);
+  }, [loadUnreadCount]);
 
   function handleLogout() {
     logout();
@@ -108,6 +130,29 @@ export function AppLayout(): JSX.Element {
             }
           >
             Planejamentos
+          </NavLink>
+          <NavLink
+            to="/notifications"
+            className={({ isActive }) =>
+              `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
+            }
+          >
+            <span className="flex items-center gap-2">
+              Notificações
+              {unreadCount > 0 && (
+                <span className="min-w-[1.25rem] h-5 px-1.5 flex items-center justify-center rounded-full bg-sky-500 text-white text-xs font-medium">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </span>
+          </NavLink>
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
+            }
+          >
+            Admin
           </NavLink>
         </nav>
         <div className="border-t border-slate-200 p-3">

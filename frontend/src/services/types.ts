@@ -136,3 +136,20 @@ export type PlanningUpdatePayload = {
   target_amount?: number;
   months_goal?: number | null;
 };
+
+export type Notification = {
+  id: number;
+  user_id: number;
+  title: string;
+  message: string | null;
+  read: boolean;
+  created_at: string;
+};
+
+/** Admin: enviar notificação por user_id ou email (conta) */
+export type NotificationSendPayload = {
+  user_id?: number | null;
+  email?: string | null;
+  title: string;
+  message?: string | null;
+};

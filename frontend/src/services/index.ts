@@ -4,6 +4,7 @@ export { balanceService } from './balanceService';
 export { banksService } from './banksService';
 export { cardsService } from './cardsService';
 export { fixedExpensesService } from './fixedExpensesService';
+export { notificationsService } from './notificationsService';
 export { planningsService } from './planningsService';
 export { transactionService } from './transactionService';
 export type {
@@ -28,4 +29,6 @@ export type {
   Planning,
   PlanningCreatePayload,
   PlanningUpdatePayload,
+  Notification,
+  NotificationSendPayload,
 } from './types';
