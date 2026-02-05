@@ -137,6 +137,20 @@ export type PlanningUpdatePayload = {
   months_goal?: number | null;
 };
 
+export type PlanningDeposit = {
+  id: number;
+  planning_id: number;
+  bank_id: number;
+  amount: number | string;
+  created_at: string;
+  bank_name?: string | null;
+};
+
+export type PlanningDepositCreatePayload = {
+  amount: number;
+  bank_id: number;
+};
+
 export type Notification = {
   id: number;
   user_id: number;

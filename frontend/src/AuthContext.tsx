@@ -62,8 +62,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }): JSX.E
   );
 }
 
+const defaultAuth: AuthContextType = {
+  user: null,
+  loading: true,
+  login: async () => {},
+  register: async () => {},
+  logout: () => {},
+  refreshUser: async () => {},
+};
+
 export function useAuth(): AuthContextType {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) return defaultAuth;
   return ctx;
 }

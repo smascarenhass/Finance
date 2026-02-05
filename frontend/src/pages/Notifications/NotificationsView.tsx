@@ -6,17 +6,23 @@ export type NotificationsViewProps = {
   error: string;
   formatDate: (iso: string) => string;
   onMarkRead: (id: number) => void;
+  /** Se true, não mostra título nem descrição (para uso dentro de modal). */
+  embedded?: boolean;
 };
 
 export function NotificationsView(props: NotificationsViewProps): JSX.Element {
-  const { notifications, loading, error, formatDate, onMarkRead } = props;
+  const { notifications, loading, error, formatDate, onMarkRead, embedded } = props;
 
   return (
     <div className="max-w-[520px] lg:max-w-2xl w-full">
-      <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-2">Notificações</h1>
-      <p className="text-slate-500 text-sm mb-4">
-        Mensagens enviadas para sua conta. Clique em &quot;Marcar como lida&quot; para atualizar.
-      </p>
+      {!embedded && (
+        <>
+          <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-2">Notificações</h1>
+          <p className="text-slate-500 text-sm mb-4">
+            Mensagens enviadas para sua conta. Clique em &quot;Marcar como lida&quot; para atualizar.
+          </p>
+        </>
+      )}
 
       {error && (
         <p className="text-sm text-red-600 mb-4 py-2" role="alert">

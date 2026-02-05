@@ -1,5 +1,11 @@
 import { api } from './api';
-import type { Planning, PlanningCreatePayload, PlanningUpdatePayload } from './types';
+import type {
+  Planning,
+  PlanningCreatePayload,
+  PlanningDeposit,
+  PlanningDepositCreatePayload,
+  PlanningUpdatePayload,
+} from './types';
 
 export const planningsService = {
   async list(): Promise<Planning[]> {
@@ -16,5 +22,17 @@ export const planningsService = {
 
   async delete(id: number): Promise<void> {
     return api.delete(`/plannings/${id}`);
+  },
+
+  async getDeposits(planningId: number): Promise<PlanningDeposit[]> {
+    return api.get<PlanningDeposit[]>(`/plannings/${planningId}/deposits`);
+  },
+
+  async addDeposit(planningId: number, data: PlanningDepositCreatePayload): Promise<PlanningDeposit> {
+    return api.post<PlanningDeposit>(`/plannings/${planningId}/deposits`, data);
+  },
+
+  async removeDeposit(planningId: number, depositId: number): Promise<void> {
+    return api.delete(`/plannings/${planningId}/deposits/${depositId}`);
   },
 };

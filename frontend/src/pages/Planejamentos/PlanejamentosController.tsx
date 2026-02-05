@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
-import { balanceService, cardsService, fixedExpensesService, planningsService } from '../../services';
-import type { Planning } from '../../services/types';
+import { balanceService, banksService, cardsService, fixedExpensesService, planningsService } from '../../services';
+import type { Planning, PlanningDeposit } from '../../services/types';
 import { PlanejamentosView } from './PlanejamentosView';
 
 function formatBalance(value: number | string | undefined): string {
   if (value === undefined || value === null) return '0,00';
   const n = typeof value === 'string' ? parseFloat(value) : value;
   return Number.isNaN(n) ? '0,00' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDate(iso: string): string {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  } catch {
+    return iso;
+  }
 }
 
 function toNumber(v: number | string | undefined | null): number {
@@ -19,6 +28,8 @@ function toNumber(v: number | string | undefined | null): number {
 export function PlanejamentosController(): JSX.Element {
   const { user } = useAuth();
   const [plannings, setPlannings] = useState<Planning[]>([]);
+  const [depositsByPlanningId, setDepositsByPlanningId] = useState<Record<number, PlanningDeposit[]>>({});
+  const [banks, setBanks] = useState<{ id: number; name: string }[]>([]);
   const [balance, setBalance] = useState<number>(0);
   const [monthlySurplus, setMonthlySurplus] = useState<number>(0);
   const [error, setError] = useState('');
@@ -28,6 +39,9 @@ export function PlanejamentosController(): JSX.Element {
   const [formTarget, setFormTarget] = useState('');
   const [formMonths, setFormMonths] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [depositModalPlanningId, setDepositModalPlanningId] = useState<number | null>(null);
+  const [depositAmount, setDepositAmount] = useState('');
+  const [depositBankId, setDepositBankId] = useState('');
 
   const loadBalance = useCallback(async () => {
     try {
@@ -42,9 +56,33 @@ export function PlanejamentosController(): JSX.Element {
     try {
       const list = await planningsService.list();
       setPlannings(list);
+      return list;
     } catch {
       setPlannings([]);
+      return [];
     }
+  }, []);
+
+  const loadBanks = useCallback(async () => {
+    try {
+      const list = await banksService.getBanks();
+      setBanks(list.map((b) => ({ id: b.id, name: b.name })));
+    } catch {
+      setBanks([]);
+    }
+  }, []);
+
+  const loadDepositsForPlannings = useCallback(async (planningIds: number[]) => {
+    if (planningIds.length === 0) {
+      setDepositsByPlanningId({});
+      return;
+    }
+    const results = await Promise.all(planningIds.map((id) => planningsService.getDeposits(id)));
+    const next: Record<number, PlanningDeposit[]> = {};
+    planningIds.forEach((id, i) => {
+      next[id] = results[i] ?? [];
+    });
+    setDepositsByPlanningId(next);
   }, []);
 
   const loadMonthlySurplus = useCallback(async () => {
@@ -66,8 +104,15 @@ export function PlanejamentosController(): JSX.Element {
     loadBalance();
   }, [loadBalance]);
   useEffect(() => {
-    loadPlannings();
-  }, [loadPlannings]);
+    loadBanks();
+  }, [loadBanks]);
+  useEffect(() => {
+    let mounted = true;
+    loadPlannings().then((list) => {
+      if (mounted && list.length > 0) loadDepositsForPlannings(list.map((p) => p.id));
+    });
+    return () => { mounted = false; };
+  }, [loadPlannings, loadDepositsForPlannings]);
   useEffect(() => {
     loadMonthlySurplus();
   }, [loadMonthlySurplus]);
@@ -139,7 +184,8 @@ export function PlanejamentosController(): JSX.Element {
         setSuccess('Planejamento criado.');
       }
       closeModal();
-      await loadPlannings();
+      const list = await loadPlannings();
+      if (list.length > 0) await loadDepositsForPlannings(list.map((p) => p.id));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao salvar planejamento.');
     }
@@ -151,18 +197,73 @@ export function PlanejamentosController(): JSX.Element {
     try {
       await planningsService.delete(id);
       setSuccess('Planejamento excluído.');
-      await loadPlannings();
+      const list = await loadPlannings();
+      if (list.length > 0) await loadDepositsForPlannings(list.map((p) => p.id));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao excluir.');
+    }
+  }
+
+  function openDepositModal(planningId: number) {
+    setError('');
+    setSuccess('');
+    setDepositModalPlanningId(planningId);
+    setDepositAmount('');
+    setDepositBankId(banks.length > 0 ? String(banks[0].id) : '');
+  }
+
+  function closeDepositModal() {
+    setDepositModalPlanningId(null);
+    setDepositAmount('');
+    setDepositBankId('');
+  }
+
+  async function handleDepositSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (depositModalPlanningId == null) return;
+    setError('');
+    setSuccess('');
+    const value = parseFloat(depositAmount.replace(',', '.'));
+    if (!Number.isFinite(value) || value <= 0) {
+      setError('Informe um valor válido.');
+      return;
+    }
+    const bankId = depositBankId === '' ? 0 : parseInt(depositBankId, 10);
+    if (!banks.some((b) => b.id === bankId)) {
+      setError('Selecione a conta onde está o dinheiro.');
+      return;
+    }
+    try {
+      await planningsService.addDeposit(depositModalPlanningId, { amount: value, bank_id: bankId });
+      setSuccess('Valor alocado à reserva.');
+      closeDepositModal();
+      await loadDepositsForPlannings([depositModalPlanningId]);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao alocar.');
+    }
+  }
+
+  async function handleRemoveDeposit(planningId: number, depositId: number) {
+    setError('');
+    setSuccess('');
+    try {
+      await planningsService.removeDeposit(planningId, depositId);
+      setSuccess('Depósito removido da reserva.');
+      await loadDepositsForPlannings([planningId]);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao remover.');
     }
   }
 
   return (
     <PlanejamentosView
       plannings={plannings}
+      depositsByPlanningId={depositsByPlanningId}
+      banks={banks}
       balance={balance}
       monthlySurplus={monthlySurplus}
       formatBalance={formatBalance}
+      formatDate={formatDate}
       error={error}
       success={success}
       isModalOpen={isModalOpen}
@@ -180,6 +281,15 @@ export function PlanejamentosController(): JSX.Element {
       onCancelEdit={onCancelEdit}
       onDelete={handleDelete}
       submitLabel={editingId ? 'Salvar' : 'Criar'}
+      depositModalPlanningId={depositModalPlanningId}
+      depositAmount={depositAmount}
+      depositBankId={depositBankId}
+      onDepositAmountChange={setDepositAmount}
+      onDepositBankIdChange={setDepositBankId}
+      onOpenDeposit={openDepositModal}
+      onCloseDepositModal={closeDepositModal}
+      onDepositSubmit={handleDepositSubmit}
+      onRemoveDeposit={handleRemoveDeposit}
     />
   );
 }

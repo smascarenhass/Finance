@@ -29,6 +29,7 @@ export type {
   Planning,
   PlanningCreatePayload,
   PlanningUpdatePayload,
+  PlanningDeposit,
+  PlanningDepositCreatePayload,
   Notification,
-  NotificationSendPayload,
 } from './types';

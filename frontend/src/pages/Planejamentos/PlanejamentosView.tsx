@@ -1,11 +1,14 @@
 import type { FormEvent } from 'react';
-import type { Planning } from '../../services/types';
+import type { Planning, PlanningDeposit } from '../../services/types';
 
 export type PlanejamentosViewProps = {
   plannings: Planning[];
+  depositsByPlanningId: Record<number, PlanningDeposit[]>;
+  banks: { id: number; name: string }[];
   balance: number;
   monthlySurplus: number;
   formatBalance: (value: number | string | undefined) => string;
+  formatDate: (iso: string) => string;
   error: string;
   success: string;
   isModalOpen: boolean;
@@ -23,6 +26,16 @@ export type PlanejamentosViewProps = {
   onCancelEdit: () => void;
   onDelete: (id: number) => void;
   submitLabel: string;
+  /** Modal de alocar valor à reserva do planejamento */
+  depositModalPlanningId: number | null;
+  depositAmount: string;
+  depositBankId: string;
+  onDepositAmountChange: (v: string) => void;
+  onDepositBankIdChange: (v: string) => void;
+  onOpenDeposit: (planningId: number) => void;
+  onCloseDepositModal: () => void;
+  onDepositSubmit: (e: FormEvent) => void;
+  onRemoveDeposit: (planningId: number, depositId: number) => void;
 };
 
 const inputClasses =
@@ -31,24 +44,39 @@ const labelClasses = 'block text-sm font-medium text-slate-800 mb-1.5';
 const btnPrimary =
   'inline-flex items-center justify-center py-2.5 px-5 text-[0.9375rem] font-medium rounded-lg bg-sky-500 text-white border-0 cursor-pointer hover:bg-sky-600 transition-colors';
 
+function toNum(v: number | string | undefined | null): number {
+  if (v === undefined || v === null) return 0;
+  const n = typeof v === 'string' ? parseFloat(v) : v;
+  return Number.isFinite(n) ? n : 0;
+}
+
 function PlanningCard({
   planning,
+  deposits,
   balance,
   monthlySurplus,
   formatBalance,
+  formatDate,
   onEdit,
   onDelete,
+  onAddReserve,
+  onRemoveDeposit,
 }: {
   planning: Planning;
+  deposits: PlanningDeposit[];
   balance: number;
   monthlySurplus: number;
   formatBalance: (v: number | string | undefined) => string;
+  formatDate: (iso: string) => string;
   onEdit: () => void;
   onDelete: () => void;
+  onAddReserve: () => void;
+  onRemoveDeposit: (depositId: number) => void;
 }): JSX.Element {
   const target = typeof planning.target_amount === 'string' ? parseFloat(planning.target_amount) : planning.target_amount;
   const targetNum = Number.isFinite(target) ? target : 0;
-  const missing = Math.max(0, targetNum - balance);
+  const reserved = deposits.reduce((s, d) => s + toNum(d.amount), 0);
+  const missing = Math.max(0, targetNum - reserved);
   const monthsGoal = planning.months_goal ?? null;
 
   const savingsPerMonthToReachInTime =
@@ -56,7 +84,7 @@ function PlanningCard({
   const monthsToReachAtCurrentRate =
     monthlySurplus > 0 && missing > 0 ? Math.ceil(missing / monthlySurplus) : null;
 
-  const reached = balance >= targetNum;
+  const reached = reserved >= targetNum;
 
   return (
     <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
@@ -79,14 +107,47 @@ function PlanningCard({
           </button>
         </div>
       </div>
-      <p className="text-slate-600 text-sm m-0 mb-3">
+      <p className="text-slate-600 text-sm m-0 mb-2">
         Meta: <strong>R$ {formatBalance(targetNum)}</strong>
         {monthsGoal != null && <span> em <strong>{monthsGoal}</strong> {monthsGoal === 1 ? 'mês' : 'meses'}</span>}
       </p>
 
+      {reserved > 0 && (
+        <div className="mb-3">
+          <p className="text-slate-700 text-sm m-0">
+            Reservado para este planejamento: <strong className="text-sky-600">R$ {formatBalance(reserved)}</strong>
+          </p>
+          <ul className="text-xs text-slate-500 mt-1 space-y-0.5 list-none p-0 m-0">
+            {deposits.map((d) => (
+              <li key={d.id} className="flex items-center gap-2 flex-wrap">
+                <span>R$ {formatBalance(d.amount)} em {d.bank_name ?? 'Banco'}</span>
+                <span className="text-slate-400">{formatDate(d.created_at)}</span>
+                <button
+                  type="button"
+                  onClick={() => window.confirm('Remover este depósito da reserva?') && onRemoveDeposit(d.id)}
+                  className="text-red-500 hover:text-red-700 hover:bg-red-50 px-1 rounded border-0 cursor-pointer"
+                >
+                  Remover
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mb-3">
+        <button
+          type="button"
+          onClick={onAddReserve}
+          className="text-sm py-1.5 px-3 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 border-0 cursor-pointer"
+        >
+          Alocar valor à reserva
+        </button>
+      </div>
+
       {reached ? (
         <p className="text-green-600 font-medium text-sm m-0 py-2 px-3 bg-green-50 rounded-lg">
-          Meta atingida com seu saldo atual (R$ {formatBalance(balance)}).
+          Meta atingida (reservado R$ {formatBalance(reserved)}).
         </p>
       ) : (
         <div className="space-y-2 text-sm">
@@ -106,7 +167,7 @@ function PlanningCard({
             </p>
           )}
           <p className="text-slate-500 text-xs m-0 pt-1">
-            Falta R$ {formatBalance(missing)} (saldo atual: R$ {formatBalance(balance)}).
+            Falta R$ {formatBalance(missing)} para a meta{reserved > 0 ? ` (já reservado: R$ ${formatBalance(reserved)})` : ''}.
           </p>
         </div>
       )}
@@ -117,9 +178,12 @@ function PlanningCard({
 export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
   const {
     plannings,
+    depositsByPlanningId,
+    banks,
     balance,
     monthlySurplus,
     formatBalance,
+    formatDate,
     error,
     success,
     isModalOpen,
@@ -137,6 +201,15 @@ export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
     onCancelEdit,
     onDelete,
     submitLabel,
+    depositModalPlanningId,
+    depositAmount,
+    depositBankId,
+    onDepositAmountChange,
+    onDepositBankIdChange,
+    onOpenDeposit,
+    onCloseDepositModal,
+    onDepositSubmit,
+    onRemoveDeposit,
   } = props;
 
   return (
@@ -175,11 +248,15 @@ export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
             <li key={p.id}>
               <PlanningCard
                 planning={p}
+                deposits={depositsByPlanningId[p.id] ?? []}
                 balance={balance}
                 monthlySurplus={monthlySurplus}
                 formatBalance={formatBalance}
+                formatDate={formatDate}
                 onEdit={() => onEdit(p)}
                 onDelete={() => onDelete(p.id)}
+                onAddReserve={() => onOpenDeposit(p.id)}
+                onRemoveDeposit={(depositId) => onRemoveDeposit(p.id, depositId)}
               />
             </li>
           ))}
@@ -239,6 +316,63 @@ export function PlanejamentosView(props: PlanejamentosViewProps): JSX.Element {
                   Cancelar
                 </button>
                 <button type="submit" className={`flex-1 ${btnPrimary}`}>{submitLabel}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {depositModalPlanningId != null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deposit-modal-title"
+        >
+          <div className="bg-white rounded-xl shadow-lg border border-slate-200 w-full max-w-md p-5">
+            <h2 id="deposit-modal-title" className="text-lg font-semibold text-slate-800 m-0 mb-4">
+              Alocar valor à reserva
+            </h2>
+            <p className="text-slate-600 text-sm m-0 mb-3">
+              Informe o valor que está separando para este planejamento e em qual conta (banco) esse dinheiro está.
+            </p>
+            {banks.length === 0 && (
+              <p className="text-amber-700 text-sm mb-3 py-2 px-3 bg-amber-50 rounded-lg">
+                Cadastre pelo menos uma conta em Bancos para poder alocar.
+              </p>
+            )}
+            <form onSubmit={onDepositSubmit} className="space-y-3">
+              <div>
+                <label className={labelClasses}>Valor (R$)</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className={inputClasses}
+                  placeholder="0,00"
+                  value={depositAmount}
+                  onChange={(e) => onDepositAmountChange(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className={labelClasses}>Dinheiro está na conta</label>
+                <select
+                  className={inputClasses}
+                  value={depositBankId}
+                  onChange={(e) => onDepositBankIdChange(e.target.value)}
+                  required
+                >
+                  <option value="">Selecione o banco</option>
+                  {banks.map((b) => (
+                    <option key={b.id} value={String(b.id)}>{b.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={onCloseDepositModal} className="flex-1 py-2.5 px-5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+                  Cancelar
+                </button>
+                <button type="submit" className={`flex-1 ${btnPrimary}`}>Alocar</button>
               </div>
             </form>
           </div>

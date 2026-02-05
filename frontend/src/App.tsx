@@ -8,7 +8,6 @@ import Accounts from './pages/Accounts';
 import Banks from './pages/Banks';
 import Cards from './pages/Cards';
 import Planejamentos from './pages/Planejamentos';
-import Notifications from './pages/Notifications';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
@@ -22,7 +21,7 @@ function RedirectIfLoggedIn({ children }: { children: ReactNode }): JSX.Element 
 
 function App(): JSX.Element {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
@@ -31,8 +30,6 @@ function App(): JSX.Element {
             <Route path="cards" element={<Cards />} />
             <Route path="accounts" element={<Accounts />} />
             <Route path="planejamentos" element={<Planejamentos />} />
-            <Route path="notifications" element={<Notifications />} />
-            <Route path="admin" element={<Admin />} />
             <Route path="profile" element={<Profile />} />
           </Route>
           <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />
