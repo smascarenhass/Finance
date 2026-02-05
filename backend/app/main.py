@@ -12,17 +12,14 @@ from app.routers import admin, auth, balance, banks, cards, fixed_expenses, tran
 logger = logging.getLogger("finance")
 
 
-# CORS liberado para qualquer origem (evitar bloqueio no browser).
-def _cors_headers_for_request(request: Request) -> dict:
-    origin = request.headers.get("origin") or "*"
-    return {
-        "Access-Control-Allow-Origin": origin,
-        "Access-Control-Allow-Credentials": "true",
-        "Access-Control-Allow-Methods": "*",
-        "Access-Control-Allow-Headers": "*",
-        "Access-Control-Expose-Headers": "*",
-        "Access-Control-Max-Age": "86400",
-    }
+# CORS: aceitar tudo (qualquer origem, métodos e headers).
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "*",
+    "Access-Control-Allow-Headers": "*",
+    "Access-Control-Expose-Headers": "*",
+    "Access-Control-Max-Age": "86400",
+}
 
 
 class CorsAllowAllMiddleware(BaseHTTPMiddleware):
@@ -30,9 +27,9 @@ class CorsAllowAllMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         if request.method == "OPTIONS":
-            return JSONResponse(content={}, status_code=200, headers=_cors_headers_for_request(request))
+            return JSONResponse(content={}, status_code=200, headers=CORS_HEADERS)
         response = await call_next(request)
-        for key, value in _cors_headers_for_request(request).items():
+        for key, value in CORS_HEADERS.items():
             response.headers[key] = value
         return response
 
@@ -155,7 +152,7 @@ app.add_middleware(CorsAllowAllMiddleware)
 
 def _cors_headers(request: Request) -> dict:
     """Headers CORS em respostas de erro (ex.: 500)."""
-    return _cors_headers_for_request(request)
+    return CORS_HEADERS
 
 
 @app.exception_handler(Exception)

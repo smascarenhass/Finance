@@ -39,6 +39,9 @@ export type HomeViewProps = {
   onDescriptionChange: (value: string) => void;
   onSubmit: (e: FormEvent) => void;
   onDeleteTransaction?: (id: number) => void;
+  onRefreshFixedExpenses?: () => void;
+  monthlySurplus: number;
+  projectionData: { month: number; balance: number }[];
 };
 
 const inputClasses =
@@ -83,6 +86,8 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onSubmit,
     onDeleteTransaction,
     onRefreshFixedExpenses,
+    monthlySurplus,
+    projectionData,
   } = props;
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
@@ -90,17 +95,18 @@ export function HomeView(props: HomeViewProps): JSX.Element {
   const [fabOpen, setFabOpen] = useState(false);
 
   return (
-    <div className="max-w-[520px] w-full relative pb-24">
+    <div className="max-w-[520px] lg:max-w-6xl w-full relative pb-24">
       <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Início</h1>
 
-      <section className="bg-white rounded-xl p-6 mb-6 border border-slate-200 shadow-sm">
-        <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
-        <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
-      </section>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+        <section className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm min-w-0">
+          <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
+          <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
+        </section>
 
-      {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
-        <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-          <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Previsões do mês</h3>
+        {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
+          <section className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm min-w-0">
+            <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Previsões do mês</h3>
           <p className="text-xs text-slate-500 m-0 mb-3">Saldo de hoje + salário − faturas e contas fixas. Sempre atual.</p>
           <div className="space-y-2 text-sm">
             {salaryAmount != null && salaryAmount > 0 && (
@@ -145,12 +151,12 @@ export function HomeView(props: HomeViewProps): JSX.Element {
         </section>
       ) : null}
 
-      <section className="bg-white rounded-xl p-5 mb-5 border border-slate-200 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Resumo do mês</h3>
-            <p className="text-xs text-slate-500 m-0 mt-0.5">Entradas e saídas do mês selecionado (‹ ›). Projeção com salário e compromissos.</p>
-          </div>
+        <section className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm min-w-0">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Resumo do mês</h3>
+              <p className="text-xs text-slate-500 m-0 mt-0.5">Entradas e saídas do mês selecionado (‹ ›). Projeção com salário e compromissos.</p>
+            </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -277,7 +283,40 @@ export function HomeView(props: HomeViewProps): JSX.Element {
             )}
           </div>
         ) : null}
-      </section>
+        </section>
+
+        {(salaryAmount != null && salaryAmount > 0) || totalCardsInvoice > 0 || totalFixedExpenses > 0 ? (
+          <section className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm min-w-0">
+            <h3 className="m-0 text-[0.9375rem] font-semibold text-slate-800">Projeção futura</h3>
+            <p className="text-xs text-slate-500 m-0 mb-3">
+              Se você continuar ganhando e pagando o mesmo (salário − faturas − contas fixas), seu saldo tende a:
+            </p>
+            <ul className="list-none p-0 m-0 space-y-2">
+              {projectionData.map(({ month, balance }) => (
+                <li key={month} className="flex justify-between items-baseline gap-2 text-sm">
+                  <span className="text-slate-600">
+                    Em {month} {month === 1 ? 'mês' : 'meses'}
+                  </span>
+                  <span
+                    className={`font-semibold ${
+                      balance > 0 ? 'text-green-600' : balance < 0 ? 'text-red-600' : 'text-slate-700'
+                    }`}
+                  >
+                    R$ {formatBalance(balance)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-slate-500 mt-3 pt-3 border-t border-slate-100 m-0">
+              {monthlySurplus > 0
+                ? 'Superávit mensal estimado: sobra dinheiro todo mês.'
+                : monthlySurplus < 0
+                  ? 'Déficit mensal: gastos fixos e faturas superam o salário.'
+                  : 'Receitas e compromissos fixos se equilibram.'}
+            </p>
+          </section>
+        ) : null}
+      </div>
 
       {/* FAB: botão flutuante redondo no canto inferior direito */}
       <div className="fixed bottom-6 right-6 z-30 flex flex-col items-end gap-2">

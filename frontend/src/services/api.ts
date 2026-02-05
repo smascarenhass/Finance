@@ -1,9 +1,10 @@
-// No browser: usa mesmo host na porta 8000 (ex.: 100.78.66.72:5173 → 100.78.66.72:8000)
+// No browser: sempre usa o mesmo host da página na porta 8000 (abrir por IP no celular → API no mesmo IP).
+// VITE_API_URL só é usado fora do browser (ex.: build/SSR); no browser ignoramos para não travar em localhost.
 function getApiUrl(): string {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   if (typeof window !== 'undefined') {
     return `${window.location.protocol}//${window.location.hostname}:8000`;
   }
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   return 'http://localhost:8000';
 }
 const API_URL = getApiUrl();

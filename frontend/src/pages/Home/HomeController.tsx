@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../AuthContext';
 import { balanceService, banksService, cardsService, fixedExpensesService, transactionService } from '../../services';
-import type { Bank, Card, CategoriesResponse, CategoryOption, MonthSummary } from '../../services/types';
+import type { Bank, Card, CategoriesResponse, CategoryOption, FixedExpense, MonthSummary } from '../../services/types';
 import { HomeView } from './HomeView';
 
 const MONTH_NAMES = [
@@ -246,6 +246,15 @@ export function HomeController(): JSX.Element {
     return sum + (Number.isFinite(v) ? v : 0);
   }, 0);
 
+  const balanceNum = typeof balance === 'string' ? parseFloat(String(balance)) : Number(balance);
+  const saldoAtual = Number.isFinite(balanceNum) ? balanceNum : 0;
+  const monthlySurplus = (salaryAmount ?? 0) - totalCardsInvoice - totalFixedExpenses;
+  const PROJECTION_MONTHS = [1, 3, 6, 12];
+  const projectionData = PROJECTION_MONTHS.map((month) => ({
+    month,
+    balance: saldoAtual + month * monthlySurplus,
+  }));
+
   async function handleDeleteTransaction(id: number) {
     if (!window.confirm('Excluir esta transação? O saldo (e a fatura do cartão, se houver) será ajustado.')) return;
     setError('');
@@ -303,6 +312,8 @@ export function HomeController(): JSX.Element {
       onSubmit={handleSubmit}
       onDeleteTransaction={handleDeleteTransaction}
       onRefreshFixedExpenses={loadFixedExpenses}
+      monthlySurplus={monthlySurplus}
+      projectionData={projectionData}
     />
   );
 }
