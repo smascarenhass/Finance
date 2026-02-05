@@ -95,6 +95,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
 
   const categories = type === 'income' ? props.incomeCategories : props.expenseCategories;
   const [resumoDetalheExpandido, setResumoDetalheExpandido] = useState(false);
+  const [disponivelDetalheExpandido, setDisponivelDetalheExpandido] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
 
   return (
@@ -106,29 +107,67 @@ export function HomeView(props: HomeViewProps): JSX.Element {
           <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
           <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
           {(banks.length > 0 || cards.length > 0) && (
-            <div className="text-sm text-slate-400 mt-3 space-y-1">
+            <div className="text-sm text-slate-400 mt-3">
               {totalDisponivelMes != null && (
                 <p className="m-0 font-medium">
                   Disponível no mês (contas + limite dos cartões): R$ {formatBalance(totalDisponivelMes)}
                 </p>
               )}
-              {banks.length > 0 && (
-                <p className="m-0">
-                  Contas: {banks.map((b) => {
-                    const val = typeof b.balance === 'string' ? parseFloat(b.balance) : b.balance;
-                    return `${b.name} R$ ${formatBalance(Number.isFinite(val) ? val : 0)}`;
-                  }).join('; ')}
-                </p>
-              )}
-              {cards.length > 0 && (
-                <p className="m-0">
-                  Limites dos cartões: {cards.map((c) => {
-                    const limit = typeof c.limit === 'string' ? parseFloat(c.limit) : c.limit;
-                    const inv = typeof c.invoice_amount === 'string' ? parseFloat(c.invoice_amount) : c.invoice_amount;
-                    const disp = (Number.isFinite(limit) ? limit : 0) - (Number.isFinite(inv) ? inv : 0);
-                    return `${c.name} R$ ${formatBalance(limit)} (disponível R$ ${formatBalance(disp)})`;
-                  }).join('; ')}
-                </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDisponivelDetalheExpandido((o) => !o)}
+                  className="text-xs text-slate-500 hover:text-sky-600 flex items-center gap-1 border-0 bg-transparent cursor-pointer p-0"
+                  aria-expanded={disponivelDetalheExpandido}
+                >
+                  {disponivelDetalheExpandido ? (
+                    <>Ocultar detalhes <span aria-hidden>▲</span></>
+                  ) : (
+                    <>Ver detalhes (contas e limites) <span aria-hidden>▼</span></>
+                  )}
+                </button>
+              </div>
+              {disponivelDetalheExpandido && (
+                <div className="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                  {banks.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-slate-600 m-0 mb-1">Contas</p>
+                      <ul className="list-none p-0 m-0 space-y-1 text-sm">
+                        {banks.map((b) => {
+                          const val = typeof b.balance === 'string' ? parseFloat(b.balance) : b.balance;
+                          const n = Number.isFinite(val) ? val : 0;
+                          return (
+                            <li key={b.id} className="flex justify-between items-baseline gap-2">
+                              <span className="text-slate-700">{b.name}</span>
+                              <span className="text-slate-600 font-medium shrink-0">R$ {formatBalance(n)}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                  {cards.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-slate-600 m-0 mb-1">Limites dos cartões</p>
+                      <ul className="list-none p-0 m-0 space-y-1 text-sm">
+                        {cards.map((c) => {
+                          const limit = typeof c.limit === 'string' ? parseFloat(c.limit) : c.limit;
+                          const inv = typeof c.invoice_amount === 'string' ? parseFloat(c.invoice_amount) : c.invoice_amount;
+                          const disp = (Number.isFinite(limit) ? limit : 0) - (Number.isFinite(inv) ? inv : 0);
+                          const limitNum = Number.isFinite(limit) ? limit : 0;
+                          return (
+                            <li key={c.id} className="flex justify-between items-baseline gap-2">
+                              <span className="text-slate-700">{c.name}</span>
+                              <span className="text-slate-600 shrink-0 text-right">
+                                R$ {formatBalance(limitNum)} <span className="text-slate-500">(disp. R$ {formatBalance(disp)})</span>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           )}
