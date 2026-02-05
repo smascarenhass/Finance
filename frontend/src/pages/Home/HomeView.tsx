@@ -110,7 +110,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     <div className="max-w-[520px] lg:max-w-6xl w-full relative pb-24">
       <h1 className="text-2xl font-semibold text-slate-800 m-0 mb-6">Início</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 items-start">
         <section className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm min-w-0">
           <p className="text-sm text-slate-500 mb-1">Saldo disponível</p>
           <p className="text-3xl font-bold text-slate-800 m-0">R$ {formatBalance(balance)}</p>
