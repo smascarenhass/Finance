@@ -72,3 +72,18 @@ def get_current_user(
             detail="Usuário não encontrado",
         )
     return user
+
+
+def _admin_emails_set() -> set[str]:
+    v = getattr(settings, "admin_emails", None) or ""
+    return {e.strip().lower() for e in v.split(",") if e.strip()}
+
+
+def get_current_admin_user(user: User = Depends(get_current_user)) -> User:
+    """Só permite acesso se o usuário autenticado estiver em admin_emails."""
+    admins = _admin_emails_set()
+    if not admins:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin não configurado")
+    if (user.email or "").strip().lower() not in admins:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso negado")
+    return user

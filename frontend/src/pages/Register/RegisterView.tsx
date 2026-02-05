@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { CardForm, Modal } from '../../components';
 
 export type RegisterViewProps = {
   step: 1 | 2 | 3;
@@ -16,10 +17,24 @@ export type RegisterViewProps = {
   salaryDay: string;
   onSalaryAmountChange: (value: string) => void;
   onSalaryDayChange: (value: string) => void;
-  onSkipStep2: () => void;
   onSubmitStep2: (e: FormEvent) => void;
-  // Etapa 3 – Cartões
+  // Etapa 3 – Cartões (opcional)
   onFinish: () => void;
+  isCardModalOpen: boolean;
+  onOpenCardModal: () => void;
+  onCloseCardModal: () => void;
+  cardFormName: string;
+  cardFormDueDay: string;
+  cardFormClosingDay: string;
+  cardFormLimit: string;
+  cardFormInvoiceAmount: string;
+  onCardFormNameChange: (value: string) => void;
+  onCardFormDueDayChange: (value: string) => void;
+  onCardFormClosingDayChange: (value: string) => void;
+  onCardFormLimitChange: (value: string) => void;
+  onCardFormInvoiceAmountChange: (value: string) => void;
+  onSubmitCard: (e: FormEvent) => void;
+  cardError: string;
   // Comum
   error: string;
 };
@@ -47,6 +62,9 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 }): JSX.Element {
   );
 }
 
+const btnPrimaryModal =
+  'inline-flex items-center justify-center py-2.5 px-5 text-[0.9375rem] font-medium rounded-lg bg-sky-500 text-white border-0 cursor-pointer hover:bg-sky-600 transition-colors';
+
 export function RegisterView(props: RegisterViewProps): JSX.Element {
   const {
     step,
@@ -63,6 +81,21 @@ export function RegisterView(props: RegisterViewProps): JSX.Element {
     onSalaryDayChange,
     onSubmitStep2,
     onFinish,
+    isCardModalOpen,
+    onOpenCardModal,
+    onCloseCardModal,
+    cardFormName,
+    cardFormDueDay,
+    cardFormClosingDay,
+    cardFormLimit,
+    cardFormInvoiceAmount,
+    onCardFormNameChange,
+    onCardFormDueDayChange,
+    onCardFormClosingDayChange,
+    onCardFormLimitChange,
+    onCardFormInvoiceAmountChange,
+    onSubmitCard,
+    cardError,
     error,
   } = props;
 
@@ -172,20 +205,67 @@ export function RegisterView(props: RegisterViewProps): JSX.Element {
           </>
         )}
 
-        {/* Etapa 3 – Concluído: passou pelos 3 pontos */}
+        {/* Etapa 3 – Concluído: opção de adicionar cartões */}
         {step === 3 && (
           <>
             <p className="text-slate-500 text-[0.9375rem] mb-4 text-center">
-              Você passou pelas 3 etapas. Cartões de crédito podem ser adicionados depois em <strong>Cartões</strong> no menu.
+              Você passou pelas 3 etapas. Adicione cartões agora (opcional) ou depois em <strong>Cartões</strong> no menu.
             </p>
-            <button
-              type="button"
-              onClick={onFinish}
-              className={`w-full ${btnPrimary}`}
-            >
-              Ir para o app
-            </button>
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={onOpenCardModal}
+                className="w-full py-3 px-5 text-[0.9375rem] font-medium rounded-xl border-2 border-dashed border-slate-300 text-slate-600 hover:border-sky-500 hover:text-sky-600 transition-colors bg-white"
+              >
+                + Adicionar cartões
+              </button>
+              <button
+                type="button"
+                onClick={onFinish}
+                className={`w-full ${btnPrimary}`}
+              >
+                Ir para o app
+              </button>
+            </div>
           </>
+        )}
+
+        {isCardModalOpen && (
+          <Modal
+            title="Novo cartão"
+            onClose={onCloseCardModal}
+            footer={
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={onCloseCardModal}
+                  className="flex-1 py-2.5 px-5 text-[0.9375rem] font-medium rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                >
+                  Fechar
+                </button>
+                <button type="submit" form="register-card-form" className={`flex-1 ${btnPrimaryModal}`}>
+                  Adicionar cartão
+                </button>
+              </div>
+            }
+          >
+            <CardForm
+              formId="register-card-form"
+              formName={cardFormName}
+              formDueDay={cardFormDueDay}
+              formClosingDay={cardFormClosingDay}
+              formLimit={cardFormLimit}
+              formInvoiceAmount={cardFormInvoiceAmount}
+              onFormNameChange={onCardFormNameChange}
+              onFormDueDayChange={onCardFormDueDayChange}
+              onFormClosingDayChange={onCardFormClosingDayChange}
+              onFormLimitChange={onCardFormLimitChange}
+              onFormInvoiceAmountChange={onCardFormInvoiceAmountChange}
+              onSubmit={onSubmitCard}
+              error={cardError}
+              showInvoiceHint={false}
+            />
+          </Modal>
         )}
 
         {step === 1 && (

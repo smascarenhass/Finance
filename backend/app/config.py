@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-production"
     # CORS: "*" ou lista separada por vírgula (ex.: http://100.78.66.72,http://100.78.66.72:80)
     cors_origins: str = "*"
+    # E-mails de admin (separados por vírgula). Só eles podem usar GET/DELETE /admin/users
+    admin_emails: str = ""
 
     class Config:
         env_file = ".env"

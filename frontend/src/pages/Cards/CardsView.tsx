@@ -1,14 +1,5 @@
-import type { FormEvent } from 'react';
-import { Modal, TransactionsList } from '../../components';
+import { CardForm, Modal, TransactionsList } from '../../components';
 import type { Card, Transaction } from '../../services/types';
-
-/** Garante valor entre 1 e 31 (dia do mês) ou string vazia. */
-function clampDay(value: string): string {
-  if (value === '') return '';
-  const n = parseInt(value, 10);
-  if (Number.isNaN(n)) return '';
-  return String(Math.min(31, Math.max(1, n)));
-}
 
 export type CardsViewProps = {
   cards: Card[];
@@ -43,9 +34,6 @@ export type CardsViewProps = {
   submitLabel: string;
 };
 
-const inputClasses =
-  'w-full px-3.5 py-2.5 text-base border border-slate-200 rounded-lg bg-white text-slate-800 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-colors';
-const labelClasses = 'block text-sm font-medium text-slate-800 mb-1.5';
 const btnPrimary =
   'inline-flex items-center justify-center py-2.5 px-5 text-[0.9375rem] font-medium rounded-lg bg-sky-500 text-white border-0 cursor-pointer hover:bg-sky-600 transition-colors';
 
@@ -263,70 +251,22 @@ export function CardsView(props: CardsViewProps): JSX.Element {
             </div>
           }
         >
-          <form id="card-form" onSubmit={onSubmit} className="space-y-3">
-            {error && <p className="text-sm text-red-600 m-0" role="alert">{error}</p>}
-            <div>
-              <label className={labelClasses}>Nome</label>
-              <input
-                type="text"
-                className={inputClasses}
-                placeholder="Ex: Nubank, Itaú"
-                value={formName}
-                onChange={(e) => onFormNameChange(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className={labelClasses}>Vencimento (dia do mês 1–31)</label>
-              <input
-                type="number"
-                min={1}
-                max={31}
-                className={inputClasses}
-                placeholder="Ex: 10"
-                value={formDueDay}
-                onChange={(e) => onFormDueDayChange(clampDay(e.target.value))}
-                required
-              />
-            </div>
-            <div>
-              <label className={labelClasses}>Fatura – fechamento (dia 1–31)</label>
-              <input
-                type="number"
-                min={1}
-                max={31}
-                className={inputClasses}
-                placeholder="Ex: 5"
-                value={formClosingDay}
-                onChange={(e) => onFormClosingDayChange(clampDay(e.target.value))}
-                required
-              />
-            </div>
-            <div>
-              <label className={labelClasses}>Limite (R$)</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                className={inputClasses}
-                placeholder="0,00"
-                value={formLimit}
-                onChange={(e) => onFormLimitChange(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className={labelClasses}>Valor da fatura (R$)</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                className={inputClasses}
-                placeholder="0,00"
-                value={formInvoiceAmount}
-                onChange={(e) => onFormInvoiceAmountChange(e.target.value)}
-              />
-              <p className="text-xs text-slate-500 mt-1">Valor atual da fatura deste mês. Pode ser atualizado ao linkar gastos ao cartão.</p>
-            </div>
-          </form>
+          <CardForm
+            formId="card-form"
+            formName={formName}
+            formDueDay={formDueDay}
+            formClosingDay={formClosingDay}
+            formLimit={formLimit}
+            formInvoiceAmount={formInvoiceAmount}
+            onFormNameChange={onFormNameChange}
+            onFormDueDayChange={onFormDueDayChange}
+            onFormClosingDayChange={onFormClosingDayChange}
+            onFormLimitChange={onFormLimitChange}
+            onFormInvoiceAmountChange={onFormInvoiceAmountChange}
+            onSubmit={onSubmit}
+            error={error}
+            showInvoiceHint={true}
+          />
         </Modal>
       )}
     </div>

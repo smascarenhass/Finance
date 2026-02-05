@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.database import Base, engine
-from app.routers import auth, balance, banks, cards, fixed_expenses, transactions
+from app.routers import admin, auth, balance, banks, cards, fixed_expenses, transactions
 
 logger = logging.getLogger("finance")
 
@@ -167,6 +167,7 @@ async def global_exception_handler(request: Request, exc: Exception):
         headers=_cors_headers(request),
     )
 
+app.include_router(admin.router)
 app.include_router(auth.router)
 app.include_router(balance.router)
 app.include_router(banks.router)
