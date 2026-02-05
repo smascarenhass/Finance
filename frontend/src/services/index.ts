@@ -4,6 +4,7 @@ export { balanceService } from './balanceService';
 export { banksService } from './banksService';
 export { cardsService } from './cardsService';
 export { fixedExpensesService } from './fixedExpensesService';
+export { planningsService } from './planningsService';
 export { transactionService } from './transactionService';
 export type {
   User,
@@ -24,4 +25,7 @@ export type {
   CategoriesResponse,
   TransactionCreatePayload,
   MonthSummary,
+  Planning,
+  PlanningCreatePayload,
+  PlanningUpdatePayload,
 } from './types';

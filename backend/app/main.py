@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.database import Base, engine
-from app.routers import admin, auth, balance, banks, cards, fixed_expenses, transactions
+from app.routers import admin, auth, balance, banks, cards, fixed_expenses, plannings, transactions
 
 logger = logging.getLogger("finance")
 
@@ -202,6 +202,7 @@ app.include_router(balance.router)
 app.include_router(banks.router)
 app.include_router(cards.router)
 app.include_router(fixed_expenses.router)
+app.include_router(plannings.router)
 app.include_router(transactions.router)
 
 

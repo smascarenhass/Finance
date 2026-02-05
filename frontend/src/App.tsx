@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Accounts from './pages/Accounts';
 import Banks from './pages/Banks';
 import Cards from './pages/Cards';
+import Planejamentos from './pages/Planejamentos';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
@@ -28,6 +29,7 @@ function App(): JSX.Element {
             <Route path="banks" element={<Banks />} />
             <Route path="cards" element={<Cards />} />
             <Route path="accounts" element={<Accounts />} />
+            <Route path="planejamentos" element={<Planejamentos />} />
             <Route path="profile" element={<Profile />} />
           </Route>
           <Route path="/login" element={<RedirectIfLoggedIn><Login /></RedirectIfLoggedIn>} />

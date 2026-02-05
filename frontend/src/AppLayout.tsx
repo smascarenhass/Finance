@@ -101,6 +101,14 @@ export function AppLayout(): JSX.Element {
           >
             Contas
           </NavLink>
+          <NavLink
+            to="/planejamentos"
+            className={({ isActive }) =>
+              `${navLinkBase} ${isActive ? navLinkActive : navLinkInactive}`
+            }
+          >
+            Planejamentos
+          </NavLink>
         </nav>
         <div className="border-t border-slate-200 p-3">
           <NavLink

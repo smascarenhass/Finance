@@ -117,3 +117,22 @@ export type CardUpdatePayload = {
   limit?: number;
   invoice_amount?: number;
 };
+
+export type Planning = {
+  id: number;
+  name: string;
+  target_amount: number | string;
+  months_goal: number | null;
+};
+
+export type PlanningCreatePayload = {
+  name: string;
+  target_amount: number;
+  months_goal?: number | null;
+};
+
+export type PlanningUpdatePayload = {
+  name?: string;
+  target_amount?: number;
+  months_goal?: number | null;
+};

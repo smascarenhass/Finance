@@ -1,0 +1,20 @@
+import { api } from './api';
+import type { Planning, PlanningCreatePayload, PlanningUpdatePayload } from './types';
+
+export const planningsService = {
+  async list(): Promise<Planning[]> {
+    return api.get<Planning[]>('/plannings');
+  },
+
+  async create(data: PlanningCreatePayload): Promise<Planning> {
+    return api.post<Planning>('/plannings', data);
+  },
+
+  async update(id: number, data: PlanningUpdatePayload): Promise<Planning> {
+    return api.patch<Planning>(`/plannings/${id}`, data);
+  },
+
+  async delete(id: number): Promise<void> {
+    return api.delete(`/plannings/${id}`);
+  },
+};
