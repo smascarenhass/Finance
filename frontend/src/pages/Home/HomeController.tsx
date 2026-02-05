@@ -140,6 +140,9 @@ export function HomeController(): JSX.Element {
   useEffect(() => {
     loadMonthSummary();
   }, [loadMonthSummary]);
+  useEffect(() => {
+    loadFixedExpenses();
+  }, [loadFixedExpenses]);
 
   useEffect(() => {
     setCategory('');
