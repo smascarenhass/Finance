@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -33,7 +33,8 @@ class Transaction(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     bank_id = Column(Integer, ForeignKey("banks.id"), nullable=True, index=True)  # conta em que entrou/saiu
-    card_id = Column(Integer, ForeignKey("cards.id"), nullable=True, index=True)  # se saída no cartão, aumenta a fatura
+    card_id = Column(Integer, ForeignKey("cards.id"), nullable=True, index=True)  # se saída no cartão, pode somar à fatura
+    add_to_invoice = Column(Boolean, nullable=False, server_default="true")  # se True, soma amount na fatura do cartão; se False, só registra (valor já na fatura)
     type = Column(String(20), nullable=False)  # income | expense
     category = Column(String(50), nullable=False)
     amount = Column(Numeric(14, 2), nullable=False)

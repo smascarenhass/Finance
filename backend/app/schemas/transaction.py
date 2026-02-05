@@ -17,7 +17,8 @@ class TransactionCreate(BaseModel):
     category: str
     amount: Decimal = Field(..., gt=0, description="Valor positivo")
     description: str | None = None
-    card_id: int | None = Field(None, description="Se saída: cartão em que o gasto entra na fatura")
+    card_id: int | None = Field(None, description="Se saída: cartão vinculado ao gasto")
+    add_to_invoice: bool = Field(True, description="Se saída com cartão: True = somar valor na fatura; False = valor já está na fatura (só histórico)")
 
     model_config = {"json_schema_extra": {"example": {"type": "income", "category": "salary", "amount": "1500.00"}}}
 
@@ -36,6 +37,7 @@ class TransactionResponse(BaseModel):
     id: int
     bank_id: int | None
     card_id: int | None
+    add_to_invoice: bool = True
     type: str
     category: str
     amount: Decimal

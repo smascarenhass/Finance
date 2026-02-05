@@ -44,6 +44,7 @@ export function HomeController(): JSX.Element {
   const [bankId, setBankId] = useState<number | ''>('');
   const [cards, setCards] = useState<Card[]>([]);
   const [cardId, setCardId] = useState<number | ''>('');
+  const [addToInvoice, setAddToInvoice] = useState(true);
   const [totalFixedExpenses, setTotalFixedExpenses] = useState(0);
   const [fixedExpensesList, setFixedExpensesList] = useState<FixedExpense[]>([]);
   const [type, setType] = useState<'income' | 'expense'>('income');
@@ -146,7 +147,10 @@ export function HomeController(): JSX.Element {
 
   useEffect(() => {
     setCategory('');
-    if (type === 'income') setCardId('');
+    if (type === 'income') {
+      setCardId('');
+      setAddToInvoice(true);
+    }
   }, [type]);
 
   async function handleSubmit(e: FormEvent) {
@@ -179,10 +183,12 @@ export function HomeController(): JSX.Element {
         amount: value,
         description: description.trim() || undefined,
         card_id: type === 'expense' && cardId !== '' && cards.some((c) => c.id === cardId) ? cardId : undefined,
+        add_to_invoice: type === 'expense' && cardId !== '' ? addToInvoice : undefined,
       });
       setAmount('');
       setDescription('');
       setCardId('');
+      setAddToInvoice(true);
       setIsModalOpen(false);
       await loadBalance();
       await loadTransactions();
@@ -291,6 +297,8 @@ export function HomeController(): JSX.Element {
       cards={cards}
       cardId={cardId}
       onCardChange={setCardId}
+      addToInvoice={addToInvoice}
+      onAddToInvoiceChange={setAddToInvoice}
       salaryAmount={salaryAmount}
       salaryDay={salaryDay}
       totalCardsInvoice={totalCardsInvoice}

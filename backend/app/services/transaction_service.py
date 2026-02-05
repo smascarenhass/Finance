@@ -23,6 +23,7 @@ def create_transaction(db: Session, user: User, data: TransactionCreate) -> Tran
     card = None
     is_card_expense = data.type == "expense" and data.card_id is not None
 
+    add_to_invoice = data.add_to_invoice if is_card_expense else True
     if is_card_expense:
         card = db.query(Card).filter(Card.id == data.card_id, Card.user_id == user.id).first()
         if not card:
@@ -30,14 +31,15 @@ def create_transaction(db: Session, user: User, data: TransactionCreate) -> Tran
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Cartão não encontrado",
             )
-        new_invoice = (card.invoice_amount or Decimal("0")) + amount
-        limit = card.limit or Decimal("0")
-        if new_invoice > limit:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Limite do cartão insuficiente. Fatura atual + valor excedem o limite do cartão.",
-            )
-        card.invoice_amount = new_invoice
+        if add_to_invoice:
+            new_invoice = (card.invoice_amount or Decimal("0")) + amount
+            limit = card.limit or Decimal("0")
+            if new_invoice > limit:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Limite do cartão insuficiente. Fatura atual + valor excedem o limite do cartão.",
+                )
+            card.invoice_amount = new_invoice
     else:
         if data.type == "expense":
             current = bank.balance or Decimal("0")
@@ -54,6 +56,7 @@ def create_transaction(db: Session, user: User, data: TransactionCreate) -> Tran
         user_id=user.id,
         bank_id=bank.id,
         card_id=data.card_id,
+        add_to_invoice=add_to_invoice if is_card_expense else True,
         type=data.type,
         category=data.category,
         amount=amount,
@@ -117,7 +120,7 @@ def delete_transaction(db: Session, user_id: int, transaction_id: int) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Transação não encontrada",
         )
-    if transaction.type == "expense" and transaction.card_id:
+    if transaction.type == "expense" and transaction.card_id and getattr(transaction, "add_to_invoice", True):
         card = db.query(Card).filter(
             Card.id == transaction.card_id,
             Card.user_id == user_id,

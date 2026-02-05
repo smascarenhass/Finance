@@ -8,6 +8,8 @@ export type HomeViewProps = {
   cards: Card[];
   cardId: number | '';
   onCardChange: (value: number | '') => void;
+  addToInvoice: boolean;
+  onAddToInvoiceChange: (value: boolean) => void;
   salaryAmount: number | null;
   salaryDay: number | null;
   totalCardsInvoice: number;
@@ -58,6 +60,8 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     cards,
     cardId,
     onCardChange,
+    addToInvoice,
+    onAddToInvoiceChange,
     salaryAmount,
     salaryDay,
     totalCardsInvoice,
@@ -470,22 +474,55 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                 </select>
               </div>
               {type === 'expense' && cards.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-800 mb-1.5">Cartão (adicionar à fatura)</label>
-                  <select
-                    value={cardId === '' ? '' : String(cardId)}
-                    onChange={(e) => onCardChange(e.target.value === '' ? '' : Number(e.target.value))}
-                    className={inputClasses}
-                  >
-                    <option value="">Nenhum</option>
-                    {cards.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-slate-500 mt-1">Opcional. Se escolher um cartão, o valor será somado à fatura dele.</p>
-                </div>
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-800 mb-1.5">Cartão</label>
+                    <select
+                      value={cardId === '' ? '' : String(cardId)}
+                      onChange={(e) => onCardChange(e.target.value === '' ? '' : Number(e.target.value))}
+                      className={inputClasses}
+                    >
+                      <option value="">Nenhum</option>
+                      {cards.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {cardId !== '' && (
+                    <div>
+                      <span className="block text-sm font-medium text-slate-800 mb-2">Este valor:</span>
+                      <div className="flex flex-col gap-2">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="addToInvoice"
+                            checked={addToInvoice === true}
+                            onChange={() => onAddToInvoiceChange(true)}
+                            className="rounded-full border-slate-300 text-sky-500 focus:ring-sky-500"
+                          />
+                          <span className="text-sm text-slate-700">Somando à fatura do cartão</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="addToInvoice"
+                            checked={addToInvoice === false}
+                            onChange={() => onAddToInvoiceChange(false)}
+                            className="rounded-full border-slate-300 text-sky-500 focus:ring-sky-500"
+                          />
+                          <span className="text-sm text-slate-700">Valor já está na fatura (só histórico)</span>
+                        </label>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {addToInvoice
+                          ? 'O valor será somado à fatura do cartão. Não pode ultrapassar o limite.'
+                          : 'Só registra o gasto no histórico da fatura, sem alterar o total da fatura.'}
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
               <div>
                 <label className="block text-sm font-medium text-slate-800 mb-1.5">Categoria</label>

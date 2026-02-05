@@ -58,6 +58,7 @@ export type Transaction = {
   description: string | null;
   created_at: string;
   card_id?: number | null;
+  add_to_invoice?: boolean;
 };
 
 export type CategoryOption = {
@@ -77,6 +78,8 @@ export type TransactionCreatePayload = {
   amount: number;
   description?: string | null;
   card_id?: number | null;
+  /** Se saída com cartão: true = somar na fatura; false = valor já está na fatura (só histórico). */
+  add_to_invoice?: boolean;
 };
 
 export type MonthSummary = {
