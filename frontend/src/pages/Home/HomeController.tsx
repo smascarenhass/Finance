@@ -50,6 +50,7 @@ export function HomeController(): JSX.Element {
   const [type, setType] = useState<'income' | 'expense'>('income');
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
+  const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -181,11 +182,13 @@ export function HomeController(): JSX.Element {
         type,
         category: category.trim(),
         amount: value,
+        title: title.trim() || undefined,
         description: description.trim() || undefined,
         card_id: type === 'expense' && cardId !== '' && cards.some((c) => c.id === cardId) ? cardId : undefined,
         add_to_invoice: type === 'expense' && cardId !== '' ? addToInvoice : undefined,
       });
       setAmount('');
+      setTitle('');
       setDescription('');
       setCardId('');
       setAddToInvoice(true);
@@ -313,6 +316,7 @@ export function HomeController(): JSX.Element {
       type={type}
       category={category}
       amount={amount}
+      title={title}
       description={description}
       error={error}
       isModalOpen={isModalOpen}
@@ -331,6 +335,7 @@ export function HomeController(): JSX.Element {
       onTypeChange={setType}
       onCategoryChange={setCategory}
       onAmountChange={setAmount}
+      onTitleChange={setTitle}
       onDescriptionChange={setDescription}
       onSubmit={handleSubmit}
       onDeleteTransaction={handleDeleteTransaction}

@@ -24,6 +24,7 @@ export type HomeViewProps = {
   type: 'income' | 'expense';
   category: string;
   amount: string;
+  title: string;
   description: string;
   error: string;
   isModalOpen: boolean;
@@ -38,6 +39,7 @@ export type HomeViewProps = {
   onTypeChange: (value: 'income' | 'expense') => void;
   onCategoryChange: (value: string) => void;
   onAmountChange: (value: string) => void;
+  onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
   onSubmit: (e: FormEvent) => void;
   onDeleteTransaction?: (id: number) => void;
@@ -74,6 +76,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     type,
     category,
     amount,
+    title,
     description,
     error,
     isModalOpen,
@@ -88,6 +91,7 @@ export function HomeView(props: HomeViewProps): JSX.Element {
     onTypeChange,
     onCategoryChange,
     onAmountChange,
+    onTitleChange,
     onDescriptionChange,
     onSubmit,
     onDeleteTransaction,
@@ -547,11 +551,21 @@ export function HomeView(props: HomeViewProps): JSX.Element {
                 />
               </div>
               <div>
+                <label className="block text-sm font-medium text-slate-800 mb-1.5">Título (opcional)</label>
+                <input
+                  type="text"
+                  className={inputClasses}
+                  placeholder="Ex: Mercado, Posto Shell, Farmácia"
+                  value={title}
+                  onChange={(e) => onTitleChange(e.target.value)}
+                />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-slate-800 mb-1.5">Descrição (opcional)</label>
                 <input
                   type="text"
                   className={inputClasses}
-                  placeholder="Ex: Pagamento cliente X"
+                  placeholder="Ex: Compras do mês, combustível"
                   value={description}
                   onChange={(e) => onDescriptionChange(e.target.value)}
                 />

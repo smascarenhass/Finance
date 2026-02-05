@@ -38,6 +38,7 @@ class Transaction(Base):
     type = Column(String(20), nullable=False)  # income | expense
     category = Column(String(50), nullable=False)
     amount = Column(Numeric(14, 2), nullable=False)
+    title = Column(String(200), nullable=True)  # título da saída/entrada
     description = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 

@@ -16,6 +16,7 @@ class TransactionCreate(BaseModel):
     type: str = Field(..., pattern=f"^({TRANSACTION_TYPE_INCOME}|{TRANSACTION_TYPE_EXPENSE})$")
     category: str
     amount: Decimal = Field(..., gt=0, description="Valor positivo")
+    title: str | None = Field(None, description="Título da transação (ex.: nome do estabelecimento)")
     description: str | None = None
     card_id: int | None = Field(None, description="Se saída: cartão vinculado ao gasto")
     add_to_invoice: bool = Field(True, description="Se saída com cartão: True = somar valor na fatura; False = valor já está na fatura (só histórico)")
@@ -41,6 +42,7 @@ class TransactionResponse(BaseModel):
     type: str
     category: str
     amount: Decimal
+    title: str | None = None
     description: str | None
     created_at: datetime
 

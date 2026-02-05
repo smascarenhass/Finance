@@ -39,8 +39,13 @@ export function TransactionsList(props: TransactionsListProps): JSX.Element {
             >
               <div className="min-w-0 flex-1">
                 <span className="font-medium text-slate-800">
-                  {categoryLabels[t.category] ?? t.category}
+                  {t.title?.trim() || (categoryLabels[t.category] ?? t.category)}
                 </span>
+                {t.title?.trim() && (
+                  <span className="text-slate-500 text-sm block truncate max-w-[200px]">
+                    {categoryLabels[t.category] ?? t.category}
+                  </span>
+                )}
                 {t.description && (
                   <span className="text-slate-500 text-sm block truncate max-w-[200px]">
                     {t.description}

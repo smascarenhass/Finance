@@ -60,6 +60,7 @@ def create_transaction(db: Session, user: User, data: TransactionCreate) -> Tran
         type=data.type,
         category=data.category,
         amount=amount,
+        title=data.title,
         description=data.description,
     )
     db.add(transaction)

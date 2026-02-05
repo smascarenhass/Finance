@@ -55,6 +55,7 @@ export type Transaction = {
   type: TransactionType;
   category: string;
   amount: number | string;
+  title?: string | null;
   description: string | null;
   created_at: string;
   card_id?: number | null;
@@ -76,6 +77,7 @@ export type TransactionCreatePayload = {
   type: TransactionType;
   category: string;
   amount: number;
+  title?: string | null;
   description?: string | null;
   card_id?: number | null;
   /** Se saída com cartão: true = somar na fatura; false = valor já está na fatura (só histórico). */
