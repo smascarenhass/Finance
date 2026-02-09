@@ -244,7 +244,7 @@ export function AppLayout(): JSX.Element {
 
       {/* Conteúdo: padding-top para a barra; margin-left para a sidebar no desktop */}
       <main className="flex-1 min-h-screen pt-14 pl-0 md:pl-56">
-        <div className="p-4 md:p-8">
+        <div className="min-h-screen p-4 md:p-8">
           <Outlet />
         </div>
       </main>
